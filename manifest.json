@@ -1,0 +1,24 @@
+{
+  "name": "豊くんへの愛情ゲーム",
+  "short_name": "豊くんゲーム",
+  "description": "豊くんへ愛情を送るゲーム💕",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffe0f0",
+  "theme_color": "#ff3d9a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

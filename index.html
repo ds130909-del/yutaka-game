@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>豊くんへの愛情ゲーム 💕</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff3d9a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="豊くんゲーム">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: linear-gradient(135deg, #ffe0f0 0%, #ffd6e8 30%, #e8d6ff 70%, #d6eaff 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .stars {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .star {
+    position: absolute;
+    font-size: 1.2rem;
+    animation: twinkle var(--dur) infinite ease-in-out;
+    opacity: 0.5;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(0.8); }
+    50% { opacity: 0.8; transform: scale(1.2); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 20px;
+  }
+
+  .title {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #d63384;
+    text-shadow: 2px 2px 0 #fff, 4px 4px 0 #f0a;
+    text-align: center;
+    letter-spacing: 0.05em;
+    animation: titleBob 2s ease-in-out infinite;
+  }
+
+  @keyframes titleBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .subtitle {
+    font-size: 0.95rem;
+    color: #b06090;
+    text-align: center;
+    margin-top: -16px;
+  }
+
+  /* Level / meter */
+  .level-badge {
+    background: linear-gradient(135deg, #ff6eb4, #ff3d9a);
+    color: white;
+    font-weight: 900;
+    font-size: 0.85rem;
+    padding: 6px 18px;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(255,61,154,0.35);
+    letter-spacing: 0.05em;
+  }
+
+  .meter-wrap {
+    width: 300px;
+    background: #fce4f0;
+    border-radius: 999px;
+    height: 18px;
+    border: 2px solid #f0a0c8;
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.08);
+  }
+
+  .meter-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff80c0, #ff3d9a, #ff80c0);
+    background-size: 200% 100%;
+    border-radius: 999px;
+    transition: width 0.4s cubic-bezier(.34,1.56,.64,1);
+    animation: shimmer 2s linear infinite;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* Score display */
+  .score-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .score-label {
+    font-size: 0.8rem;
+    color: #c06090;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .score-number {
+    font-size: 3rem;
+    font-weight: 900;
+    color: #d63384;
+    line-height: 1;
+    transition: transform 0.1s ease;
+    text-shadow: 1px 1px 0 #fff;
+  }
+
+  .score-number.bump {
+    transform: scale(1.25);
+  }
+
+  /* The main clickable heart */
+  .heart-btn {
+    width: 180px;
+    height: 180px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.1s ease;
+    filter: drop-shadow(0 8px 24px rgba(255,61,154,0.4));
+  }
+
+  .heart-btn:active {
+    transform: scale(0.88);
+  }
+
+  .heart-svg {
+    width: 100%;
+    height: 100%;
+    animation: heartbeat 1.4s ease-in-out infinite;
+  }
+
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.12); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.06); }
+    60% { transform: scale(1); }
+  }
+
+  .heart-face {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -54%);
+    font-size: 2.8rem;
+    pointer-events: none;
+  }
+
+  /* Floating hearts on click */
+  .float-heart {
+    position: fixed;
+    pointer-events: none;
+    font-size: 1.6rem;
+    z-index: 999;
+    animation: floatUp 1s ease-out forwards;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1) rotate(var(--rot)); }
+    100% { opacity: 0; transform: translateY(-120px) scale(0.4) rotate(var(--rot2)); }
+  }
+
+  /* Message box */
+  .message-box {
+    background: white;
+    border: 2px solid #f0a0c8;
+    border-radius: 20px;
+    padding: 14px 24px;
+    max-width: 320px;
+    text-align: center;
+    font-size: 1rem;
+    color: #c0306a;
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba(255,100,180,0.2);
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    line-height: 1.5;
+  }
+
+  .message-box.flash {
+    background: #fff0f8;
+    border-color: #ff3d9a;
+  }
+
+  /* Upgrade buttons */
+  .upgrades {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 340px;
+  }
+
+  .upgrade-btn {
+    background: white;
+    border: 2px solid #f0a0c8;
+    border-radius: 16px;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #a04070;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 90px;
+    box-shadow: 0 2px 8px rgba(255,100,180,0.15);
+  }
+
+  .upgrade-btn:not(:disabled):hover {
+    background: #fff0f8;
+    border-color: #ff3d9a;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(255,61,154,0.25);
+  }
+
+  .upgrade-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .upgrade-btn .u-icon { font-size: 1.4rem; }
+  .upgrade-btn .u-name { font-size: 0.7rem; color: #c060a0; }
+  .upgrade-btn .u-cost { font-size: 0.75rem; color: #ff3d9a; }
+
+  /* Stats row */
+  .stats-row {
+    display: flex;
+    gap: 20px;
+    font-size: 0.78rem;
+    color: #b06090;
+    font-weight: 700;
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .stat-val { font-size: 1rem; color: #d63384; }
+
+  /* Milestone toast */
+  .toast {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: linear-gradient(135deg, #ff6eb4, #d63384);
+    color: white;
+    font-weight: 900;
+    font-size: 1rem;
+    padding: 14px 28px;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(214,51,132,0.4);
+    z-index: 1000;
+    transition: transform 0.4s cubic-bezier(.34,1.56,.64,1);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Yutaka photo */
+  .yutaka-photo-wrap {
+    position: relative;
+    width: 160px;
+    height: 220px;
+    flex-shrink: 0;
+  }
+
+  .yutaka-photo-wrap::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 28px;
+    background: linear-gradient(135deg, #ff80c8, #ff3d9a, #a78bfa, #ff80c8);
+    background-size: 300% 300%;
+    animation: borderSpin 3s linear infinite;
+    z-index: 0;
+  }
+
+  @keyframes borderSpin {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .yutaka-photo {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    border-radius: 24px;
+    object-fit: cover;
+    object-position: center 40%;
+    border: 3px solid white;
+    box-shadow: 0 4px 20px rgba(255,61,154,0.35);
+    display: block;
+  }
+
+  .yutaka-crown {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.4rem;
+    z-index: 2;
+    animation: crownBob 1.5s ease-in-out infinite;
+  }
+
+  @keyframes crownBob {
+    0%, 100% { transform: translateX(-50%) translateY(0) rotate(-5deg); }
+    50% { transform: translateX(-50%) translateY(-4px) rotate(5deg); }
+  }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed;
+    pointer-events: none;
+    z-index: 998;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    animation: confettiFall var(--dur) ease-out forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(var(--sy)) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(calc(var(--sy) + 400px)) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="toast" id="toast">🎉</div>
+
+<div class="container">
+  <div class="title">💕 豊くんへの愛情ゲーム 💕</div>
+  <div class="subtitle">ハートをタップして愛情を伝えよう！</div>
+
+  <div class="yutaka-photo-wrap">
+    <span class="yutaka-crown">👑</span>
+    <img class="yutaka-photo" src="yutaka.png" alt="豊くん">
+  </div>
+
+  <div class="level-badge" id="levelBadge">Lv.1 ときめき初心者</div>
+
+  <div class="meter-wrap">
+    <div class="meter-fill" id="meter" style="width:0%"></div>
+  </div>
+
+  <div class="score-display">
+    <div class="score-label">愛情ポイント 💗</div>
+    <div class="score-number" id="score">0</div>
+  </div>
+
+  <button class="heart-btn" id="heartBtn" onclick="clickHeart(event)">
+    <svg class="heart-svg" viewBox="0 0 100 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="hg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#ff80c8"/>
+          <stop offset="100%" style="stop-color:#ff1a8c"/>
+        </linearGradient>
+      </defs>
+      <path d="M50 85 C50 85 5 55 5 28 C5 14 16 5 28 5 C36 5 43 9 50 17 C57 9 64 5 72 5 C84 5 95 14 95 28 C95 55 50 85 50 85Z"
+        fill="url(#hg)" stroke="#ff0080" stroke-width="1.5"/>
+      <path d="M22 22 C22 18 26 15 30 17" stroke="white" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+    </svg>
+    <div class="heart-face" id="heartFace">🥰</div>
+  </button>
+
+  <div class="message-box" id="messageBox">
+    ハートをクリックして豊くんへ愛情を送ろう！💕
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-item">
+      <span class="stat-val" id="totalClicks">0</span>
+      <span>タップ数</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-val" id="perClick">1</span>
+      <span>愛情/タップ</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-val" id="autoPerSec">0</span>
+      <span>自動/秒</span>
+    </div>
+  </div>
+
+  <div class="upgrades" id="upgrades"></div>
+</div>
+
+<script>
+  // ===== STAR BACKGROUND =====
+  const starsEl = document.getElementById('stars');
+  const starChars = ['✦','✧','★','☆','✨','💫'];
+  for (let i = 0; i < 30; i++) {
+    const s = document.createElement('span');
+    s.className = 'star';
+    s.textContent = starChars[Math.floor(Math.random() * starChars.length)];
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.fontSize = (0.8 + Math.random() * 1.2) + 'rem';
+    s.style.setProperty('--dur', (2 + Math.random() * 3) + 's');
+    s.style.animationDelay = Math.random() * 3 + 's';
+    starsEl.appendChild(s);
+  }
+
+  // ===== STATE =====
+  let score = 0;
+  let totalClicks = 0;
+  let perClick = 1;
+  let autoPerSec = 0;
+  let level = 1;
+
+  const levels = [
+    { min: 0,    label: 'Lv.1 ときめき初心者',  face: '🥰' },
+    { min: 50,   label: 'Lv.2 好き好き探検家',   face: '😍' },
+    { min: 200,  label: 'Lv.3 愛情マスター',     face: '🤩' },
+    { min: 500,  label: 'Lv.4 ドキドキ勇者',     face: '💖' },
+    { min: 1500, label: 'Lv.5 豊くん専属天使',   face: '👼' },
+    { min: 5000, label: 'Lv.6 永遠の恋人',       face: '💍' },
+    { min: 15000,label: 'Lv.7 愛の神様 ✨',      face: '🌟' },
+  ];
+
+  const upgrades = [
+    { id: 'kiss',    name: 'キス 💋',    icon: '💋', baseCost: 30,   perClickBonus: 2, autoBonus: 0,   desc: '毎クリック+2' },
+    { id: 'hug',     name: 'ハグ 🤗',    icon: '🤗', baseCost: 80,   perClickBonus: 0, autoBonus: 1,   desc: '自動+1/秒' },
+    { id: 'song',    name: '愛の歌 🎵',   icon: '🎵', baseCost: 250,  perClickBonus: 5, autoBonus: 0,   desc: '毎クリック+5' },
+    { id: 'stars',   name: '星空デート ⭐',icon: '⭐', baseCost: 600,  perClickBonus: 0, autoBonus: 5,   desc: '自動+5/秒' },
+    { id: 'ring',    name: '指輪 💍',     icon: '💍', baseCost: 2000, perClickBonus: 20,autoBonus: 10,  desc: 'クリック+20/自動+10' },
+    { id: 'trip',    name: '旅行 ✈️',     icon: '✈️', baseCost: 8000, perClickBonus: 0, autoBonus: 40,  desc: '自動+40/秒' },
+  ];
+
+  const upgradeCount = {};
+  upgrades.forEach(u => upgradeCount[u.id] = 0);
+
+  // ===== MESSAGES =====
+  const messages = [
+    '豊くん、大好き！！💕',
+    '会いたいな〜 🥺',
+    '豊くんと一緒にいると幸せ✨',
+    '毎日ありがとう 🌸',
+    '豊くんの笑顔が大好き😊',
+    '一緒にいてくれてありがとう 💗',
+    '豊くんがいれば何でも頑張れる！',
+    'ずっとそばにいてね 🌙',
+    '豊くんのこと考えてにやにやしてる 🤭',
+    '豊くん最高〜！！💖',
+    '大切にするね 🌺',
+    '二人でいる時間が一番楽しい！',
+  ];
+
+  const milestones = [
+    { at: 100,   msg: '100ポイント！愛情が花開いた🌸' },
+    { at: 500,   msg: '500ポイント！大好きが止まらない💕' },
+    { at: 1000,  msg: '1000ポイント！愛がレベルアップ❤️' },
+    { at: 5000,  msg: '5000ポイント！豊くんへの愛は無限大✨' },
+    { at: 10000, msg: '10000ポイント！伝説の恋人誕生🎊' },
+    { at: 50000, msg: '50000ポイント！愛の神に到達🌟' },
+  ];
+  const triggeredMilestones = new Set();
+
+  // ===== RENDER =====
+  function getUpgradeCost(u) {
+    return Math.floor(u.baseCost * Math.pow(1.5, upgradeCount[u.id]));
+  }
+
+  function renderUpgrades() {
+    const container = document.getElementById('upgrades');
+    container.innerHTML = '';
+    upgrades.forEach(u => {
+      const cost = getUpgradeCost(u);
+      const btn = document.createElement('button');
+      btn.className = 'upgrade-btn';
+      btn.disabled = score < cost;
+      btn.innerHTML = `
+        <span class="u-icon">${u.icon}</span>
+        <span class="u-name">${u.name}</span>
+        <span class="u-cost">💗${cost.toLocaleString()}</span>
+        <span class="u-name">${u.desc}</span>
+      `;
+      btn.onclick = () => buyUpgrade(u);
+      container.appendChild(btn);
+    });
+  }
+
+  function updateUI() {
+    document.getElementById('score').textContent = Math.floor(score).toLocaleString();
+    document.getElementById('totalClicks').textContent = totalClicks.toLocaleString();
+    document.getElementById('perClick').textContent = perClick;
+    document.getElementById('autoPerSec').textContent = autoPerSec;
+
+    // level
+    let currentLevel = levels[0];
+    let nextLevel = null;
+    for (let i = 0; i < levels.length; i++) {
+      if (score >= levels[i].min) {
+        currentLevel = levels[i];
+        nextLevel = levels[i + 1] || null;
+      }
+    }
+    document.getElementById('levelBadge').textContent = currentLevel.label;
+    document.getElementById('heartFace').textContent = currentLevel.face;
+
+    // meter
+    const meterFill = document.getElementById('meter');
+    if (nextLevel) {
+      const progress = (score - currentLevel.min) / (nextLevel.min - currentLevel.min);
+      meterFill.style.width = (progress * 100) + '%';
+    } else {
+      meterFill.style.width = '100%';
+    }
+
+    renderUpgrades();
+    checkMilestones();
+  }
+
+  function checkMilestones() {
+    milestones.forEach(m => {
+      if (score >= m.at && !triggeredMilestones.has(m.at)) {
+        triggeredMilestones.add(m.at);
+        showToast(m.msg);
+        spawnConfetti();
+      }
+    });
+  }
+
+  // ===== CLICK =====
+  let lastMsg = -1;
+  function clickHeart(e) {
+    score += perClick;
+    totalClicks++;
+
+    // bump animation
+    const scoreEl = document.getElementById('score');
+    scoreEl.classList.remove('bump');
+    void scoreEl.offsetWidth;
+    scoreEl.classList.add('bump');
+    setTimeout(() => scoreEl.classList.remove('bump'), 150);
+
+    // floating hearts
+    spawnFloatingHeart(e.clientX, e.clientY);
+
+    // random message every 5 clicks
+    if (totalClicks % 5 === 0) {
+      let idx;
+      do { idx = Math.floor(Math.random() * messages.length); } while (idx === lastMsg);
+      lastMsg = idx;
+      const box = document.getElementById('messageBox');
+      box.textContent = messages[idx];
+      box.classList.add('flash');
+      setTimeout(() => box.classList.remove('flash'), 400);
+    }
+
+    updateUI();
+  }
+
+  function spawnFloatingHeart(x, y) {
+    const hearts = ['💕','💗','💖','💓','❤️','🩷','✨'];
+    const h = document.createElement('div');
+    h.className = 'float-heart';
+    h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+    const rot = (Math.random() - 0.5) * 40;
+    const rot2 = (Math.random() - 0.5) * 80;
+    h.style.left = (x - 16 + (Math.random() - 0.5) * 40) + 'px';
+    h.style.top = (y - 16) + 'px';
+    h.style.setProperty('--rot', rot + 'deg');
+    h.style.setProperty('--rot2', rot2 + 'deg');
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 1000);
+  }
+
+  // ===== UPGRADE =====
+  function buyUpgrade(u) {
+    const cost = getUpgradeCost(u);
+    if (score < cost) return;
+    score -= cost;
+    upgradeCount[u.id]++;
+    perClick += u.perClickBonus;
+    autoPerSec += u.autoBonus;
+    showToast('✨ ' + u.name + ' ゲット！');
+    updateUI();
+  }
+
+  // ===== AUTO =====
+  setInterval(() => {
+    if (autoPerSec > 0) {
+      score += autoPerSec / 10;
+      updateUI();
+    }
+  }, 100);
+
+  // ===== TOAST =====
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // ===== CONFETTI =====
+  function spawnConfetti() {
+    const colors = ['#ff6eb4','#ff3d9a','#ffb3d9','#a78bfa','#60a5fa','#ffd700'];
+    for (let i = 0; i < 40; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.setProperty('--sy', (Math.random() * -200 - 50) + 'px');
+      c.style.setProperty('--dur', (0.8 + Math.random() * 1.2) + 's');
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.animationDelay = Math.random() * 0.5 + 's';
+      c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 2000);
+    }
+  }
+
+  // ===== INIT =====
+  updateUI();
+
+  // ===== SERVICE WORKER =====
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
+</script>
+</body>
+</html>
