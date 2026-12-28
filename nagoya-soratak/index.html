@@ -806,8 +806,10 @@ function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect
 function frame(dt,draw=true){if(!paused){time+=dt;U.uT.value=time;if(!space)traffic(dt,time);if(playing())step(dt);fans.forEach((f,i)=>f.rotation.y+=dt*(i%2?-26:26));flames.forEach(f=>{const s=P.boost&&playing()?1.7:.45+P.v/300;f.scale.set(1,s*(.9+Math.random()*.2),1);f.position.z=2.95+1.2*s});(space?golds2:golds).forEach(g=>g.rotation.y+=dt*1.6);rings.forEach(r=>r.scale.setScalar((space?2:1)*(1+Math.sin(time*4)*.04)));cams(dt,time);if(space)anim2(dt,time);family(dt,time);if(playing()){hud(dt);space?map2():mapDraw()}}
  if(AC){const on=playing()&&!paused&&snd,t=AC.currentTime;engG.gain.setTargetAtTime(on?.03+(P.boost?.025:0):0,t,.1);windG.gain.setTargetAtTime(on?P.v/128*.1:0,t,.15);eng.forEach(o=>o.frequency.setTargetAtTime((48+P.v*.85)*o.k,t,.08))}
  if(draw)R.render(space?S2:S,cam)}
-let last=0,acc=0,cnt=0;function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000,dt=Math.min(.05,raw||.016);last=t;frame(dt);
- if(raw<.3){acc+=raw;if(++cnt===50){const a=acc/50;if(a>.026&&pr>.7){pr=Math.max(.7,pr*.82);R.setPixelRatio(pr);size()}else if(a>.03&&R.shadowMap.enabled&&pr<=.72){sun.castShadow=false}acc=cnt=0}}}
+let last=0,acc=0,cnt=0,fc=0,good=0;const PR0=pr,setPr=v=>{pr=v;R.setPixelRatio(pr);size()};
+function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000,dt=Math.min(.05,raw||.016);last=t;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=!(fc++&1);frame(dt);
+ /* 重い時は画質を下げ、余裕が続けば戻す */
+ if(raw<.12&&document.visibilityState==='visible'){acc+=raw;if(++cnt===60){const a=acc/60;if(a>.028&&pr>PR0*.62){setPr(Math.max(PR0*.6,pr*.85));good=0}else if(a<.0195&&pr<PR0&&++good>5){good=0;setPr(Math.min(PR0,pr*1.12))}acc=cnt=0}}}
 document.querySelectorAll('#tod button').forEach(b=>b.onclick=()=>{setTod(b.dataset.t);hills()});
 function hills(){W.lamps.visible=tod!=='day';W.lamps.material.opacity=tod==='night'?.95:.5;for(const[m,c,k]of MT){m.color.copy(c);if(tod==='night')m.color.multiplyScalar(.12);if(tod==='eve')m.color.multiply(new T.Color(0xc09a9c));m.color.lerp(FOG.color,k)}}
 $('bTaxi').onclick=()=>start('taxi');$('bFree').onclick=()=>start('free');$('bAgain').onclick=()=>start('taxi');$('bHome').onclick=$('bQuit').onclick=title;$('bRes').onclick=()=>pause(false);$('bPause').onclick=()=>pause(true);$('bCam').onclick=e=>{camera();e.currentTarget.blur()};
