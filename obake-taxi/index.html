@@ -32,6 +32,7 @@ h1{margin:0;font:400 clamp(32px,7vw,52px)/1.1 "Dela Gothic One","Zen Maru Gothic
 <div id="cut" aria-hidden="true"></div>
 <div id="head"><h1 id="ttl">お化けタクシー</h1><p id="sub">夜明けまでに人間を8人乗せたら勝ち。お化けを3回乗せたら負け。</p></div>
 <div id="say" role="status" hidden></div>
+<div id="coach" role="status" hidden></div>
 <button id="radio" aria-pressed="true" hidden><b id="rl">FM 66.6</b><span id="rt"></span></button>
 <button id="mute" aria-pressed="false">音 オン</button>
 </main>
@@ -65,12 +66,28 @@ h1{margin:0;font:400 clamp(32px,7vw,52px)/1.1 "Dela Gothic One","Zen Maru Gothic
 @media (prefers-reduced-motion:reduce){#play.sw #take::after{animation:none}}
 .big small{display:block;font-size:13px;font-weight:500}
 #rules p{margin:0 0 8px}#how small{display:block;margin:-6px 0 12px;font-size:13px;opacity:.7}
+#two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
+#two>div{background:#22282c;border-radius:12px;padding:10px 8px;text-align:center;font-weight:700}#two b{font-size:22px}
+#two span{display:block;margin-top:6px;border-radius:10px;padding:7px 4px;font-size:18px}#two .go{background:#ff4b33;color:#200500}#two .no{background:#5a6972}
+#how details{margin:0 0 8px;background:#1b2023;border-radius:10px;padding:0 12px}#how summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}#how summary::before{content:"＋";margin-right:8px;color:#ffb45a}#how details[open] summary::before{content:"－"}
+#rules #rl2{display:block}#rules #rl2 li{background:none;padding:0 0 6px 1em;text-indent:-1em}#rules #rl2 li::before{content:"・"}#how small{margin-top:4px}
+#coach,#say,#head p{text-wrap:balance}
+#coach{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:10px 16px;border-radius:14px;background:#ffd95a;color:#2a1a00;font-weight:700;font-size:18px;line-height:1.35;text-align:center;box-shadow:0 4px 18px #000a}
+.big.tip{outline:4px solid #ffd95a;outline-offset:3px;animation:tip .9s ease-in-out infinite alternate}@keyframes tip{to{outline-offset:7px}}
 #rules ul{margin:0 0 14px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
 #rules li{background:#2a3035;border-radius:8px;padding:3px 10px;font-size:15px}
 </style>
 <section id="dash">
 <div id="rules">
-<div id="how"><p>ほとんどのお化けは、はじめは人間とまったく同じ姿です。序盤には一目でわかるお化けも出るので、停まらずに逃げてください。遠くで見抜いて「通り過ぎる」のが一番の得で、ボーナスが出て霊障も一つ消えます。</p><p>手がかりは二度あります。近づく途中で街灯がふっと消えた瞬間、目が光る、体が透けるなど、正体が一瞬だけのぞきます。影と足は、着く直前に薄れます。</p><p>停まって顔を確かめれば確実ですが、相手がお化けなら、開けなくても霊障が一つつきます。霊障が3つたまると、もう後ろに乗っています。お化けに乗られても、お守りが2回まで身代わりに燃えて助けてくれます。3回目で負けです。カーラジオの話は、次に出るお化けの手がかりになることがあります。本部からの無線は、夜が更けるほどあてになりません。人間を3回置き去りにするとクビです。一人乗せるごとに、正体の見える時間は短く、異変は見分けにくくなります。早く決めるほど料金は上がります。</p><ul><li>影が消える</li><li>足が消える</li><li>体がうっすら透けている</li><li>目が黒く染まる</li><li>濡れてくる</li><li>鏡に映っていない</li><li>直前に乗せた客が、また立っている</li><li>背後に小さな人魂がのぞく</li><li>着物のお化けは、合わせも逆（襟が y の字なら人間）</li></ul><small>音声：HTS voice “Mei” © 名古屋工業大学 MMDAgent Project Team（CC BY 3.0、加工あり）</small></div>
+<div id="how">
+<div id="two"><div><b>人間</b>なら<span class="go">停まる</span></div><div><b>お化け</b>なら<span class="no">通り過ぎる</span></div></div>
+<p>道ばたで手を挙げる人を、よく見て決めよう。停まったあとも、ドアの前でもう一度たしかめられるよ。</p>
+<details><summary>お化けの見つけ方</summary>
+<p>街灯がふっと消えたときと、車のすぐそばに来たときがチャンス。</p>
+<ul><li>影がない</li><li>足がない</li><li>体が透けている</li><li>目が真っ黒</li><li>雨でもないのに、ずぶ濡れ</li><li>そばに火の玉</li><li>さっき乗せた人が、また立っている</li></ul></details>
+<details><summary>くわしいルール</summary>
+<ul id="rl2"><li>お化けを乗せても、お守りが2回まで守ってくれる。3回目で負け。</li><li>人間を3回置いていくと、会社をクビになって負け。</li><li>お化けの前で停まると、のろいが1つつく。3つたまると負けに近づく。遠くで見抜いて通り過ぎると、1つ消える。</li><li>早く決めるほど、料金が高い。</li><li>人を乗せるたびに、見分けるのが難しくなる。</li><li>ラジオは、次のお化けのヒントを言うことがある。無線は、夜が深くなるとあてにならない。</li></ul></details>
+<small>音声：HTS voice “Mei” © 名古屋工業大学 MMDAgent Project Team（CC BY 3.0、加工あり）</small></div>
 <button class="big" id="start" disabled>読み込み中 0%</button>
 </div>
 <div id="play" hidden>
@@ -429,10 +446,10 @@ const say=(m,bad)=>{$('say').hidden=!m;$('say').textContent=m||'';$('say').class
 function hud(){
   $('yen').textContent=fare.toLocaleString('ja-JP')+'円';
   $('got').innerHTML='乗客 '+Array.from({length:GOAL},(_,i)=>`<i class="${i<got?'on':''}"></i>`).join('');
-  $('miss').innerHTML='苦情 '+Array.from({length:LIVES},(_,i)=>`<i class="${i<miss?'on':''}"></i>`).join('');
-  $('curse').innerHTML='霊障 '+Array.from({length:LIVES},(_,i)=>`<i class="${i<curse?'on':''}"></i>`).join('');$('curse').setAttribute('aria-label',`霊障 ${curse}`);
+  $('miss').hidden=!miss;$('curse').hidden=!curse;$('miss').innerHTML='置いてきた人 '+Array.from({length:LIVES},(_,i)=>`<i class="${i<miss?'on':''}"></i>`).join('');
+  $('curse').innerHTML='のろい '+Array.from({length:LIVES},(_,i)=>`<i class="${i<curse?'on':''}"></i>`).join('');$('curse').setAttribute('aria-label',`のろい ${curse}`);
   $('charm').innerHTML='お守り '+Array.from({length:CHARMS},(_,i)=>`<i class="${i<charm?'on':''}"></i>`).join('');$('charm').setAttribute('aria-label',`お守り 残り${charm}`);
-  $('got').setAttribute('aria-label',`乗客 ${got}人`);$('miss').setAttribute('aria-label',`苦情 ${miss}件`);
+  $('got').setAttribute('aria-label',`乗客 ${got}人`);$('miss').setAttribute('aria-label',`置いてきた人 ${miss}人`);
 }
 const btn=on=>{$('take').disabled=$('pass').disabled=!on};
 function begin(d){
@@ -475,9 +492,15 @@ function appear(){
   guest.prop=hit(grade(0,.85));guest.fog=hit(grade(-.1,.7));guest.decoy=hit(grade(-.2,.7));
   guest.sly=ghost&&hit(grade(-.45,.6)); // 異変が出たり消えたりする
   if(guest.plain)guest.prop=guest.fog=guest.decoy=guest.sly=false;
+  if(nth<3)dur=11;
   mode='come';t=0;say('');label('通り過ぎる','停まる');btn(true);
+  if(nth==1&&got<1)coach('人間のお客さんだ。「停まる」を押そう','take');
+  else if(nth==2&&guest.plain)coach('お化けだ！「通り過ぎる」を押そう','pass');
+  else if(nth==3&&got<3)coach('ここからは自分で見分けよう。影は？ 足は？ 目は？');
 }
-const label=(a,b)=>{$('pt').textContent=a;$('tt').textContent=b;$('play').classList.toggle('sw',a=='開けない'||a=='閉める');$('take').classList.remove('hit');$('pass').classList.remove('hit')};
+// はじめの三人は、何を見て何を押すかを画面で教える（一人目は必ず人間、二人目は必ず一目でわかるお化け）
+const coach=(m,id)=>{$('coach').hidden=!m;$('coach').textContent=m||'';for(const k of['pass','take'])$(k).classList.toggle('tip',k==id)};
+const label=(a,b)=>{coach('');$('pt').textContent=a;$('tt').textContent=b;$('play').classList.toggle('sw',a=='開けない'||a=='閉める');$('take').classList.remove('hit');$('pass').classList.remove('hit')};
 // 客が車まで来て、ドアに手をかける。ここで開けるかどうかを決める
 // 叩く時刻と強さ。待たせるほど激しくなる（人間も同じ）
 // 叩き方。p はドアの前の持ち時間に対する割合(0-1)で、返す hits は [割合, 強さ, 音]、cues は [割合, すること]
@@ -509,7 +532,7 @@ function knocks(){
 }
 // 息を吸って、吐いたところで窓が白く曇る（人間も同じ）
 function puff(){S.breath();guest.br.push(t+.95)}
-function arrive(){mode='door';t=0;guest.br=[];S.steps();knocks();label('開けない','ドアを開ける');btn(true);if(got>=2&&!guest.plain&&Math.random()<.4)air('door',CB.door,{cb:true});say(guest.tell=='twin'?'「さっきも、乗せてもらいましたよね」':got<1?'ドアに手がかかった。開けますか？':`「${deal('plea',PLEA)}」`)}
+function arrive(){mode='door';t=0;guest.br=[];S.steps();knocks();label('開けない','ドアを開ける');btn(true);if(nth==1&&got<1)coach('もう一度よく見て、人間なら「ドアを開ける」','take');else if(guest.plain)coach('お化けだ！「開けない」を押そう','pass');else if(nth==3&&got<3)coach('おかしなところがなければ、ドアを開けよう');if(got>=2&&!guest.plain&&Math.random()<.4)air('door',CB.door,{cb:true});say(guest.tell=='twin'?'「さっきも、乗せてもらいましたよね」':got<1?'ドアに手がかかった。開けますか？':`「${deal('plea',PLEA)}」`)}
 // 最後の一人だけ、ドアは二段階で開く。まず少しだけ開き、すき間から顔を見て、もう一度決める
 const GAP=['「……もう少し、開けてください」','「ありがとう。……あと、少しだけ」','「どうして、途中で止めるんですか」'];
 function crack(){
@@ -521,7 +544,7 @@ function crack(){
 function wideOpen(){guest.step=2;guest.at=t;guest.end=t+1.9;guest.cues=[];S.slide();if(guest.ghost)guest.cues=[[t+1.05,()=>S.zap()]];say('')}
 function choose(take){
   if(intro>=0&&mode=='cruise'){if(take&&intro<INTRO.length){intro=INTRO.length-1;introNext()}return}
-  const door=mode=='door';if(mode!='come'&&!door||guest.step==2)return;btn(false);
+  const door=mode=='door';if(mode!='come'&&!door||guest.step==2)return;btn(false);coach('');
   if(door){$(take?'take':'pass').classList.add('hit');S.sw();buzz(20)}
   if(door&&take&&got==GOAL-1)return guest.step?wideOpen():crack();
   if(door&&guest.step)S.shut();
@@ -530,9 +553,9 @@ function choose(take){
   mode='pass';S.pass();callNext=Math.random()<.65;if(got>0&&!callNext){const k=guest.ghost?'pass':'left';air(k,SPOT[k])}
   // 遠くで見抜けば得、停まって確かめると霊障がつく
   if(guest.plain&&!door){fare+=200;hud();S.ok();say(`そのまま逃げきった。${TELL.plain}。+200円`)}
-  else if(guest.ghost&&door){curse++;hud();S.curse();say(`開けなくて正解。${TELL[guest.tell]}。でも、霊障がついた`,true)}
-  else if(guest.ghost){const h=curse>0;curse=Math.max(0,curse-1);fare+=500;hud();S.ok();say(`見抜いた！${TELL[guest.tell]}。+500円${h?'、霊障が一つ消えた':''}`)}
-  else{miss++;hud();S.no();say(`今のは人間だった。苦情 ${miss}件目`,true)}
+  else if(guest.ghost&&door){curse++;hud();S.curse();say(`開けなくて正解。${TELL[guest.tell]}。でも、のろいが${curse}つ${curse<LIVES?'。3つで乗られる':''}`,true)}
+  else if(guest.ghost){const h=curse>0;curse=Math.max(0,curse-1);fare+=500;hud();S.ok();say(`見抜いた！${TELL[guest.tell]}。+500円${h?'。のろいが1つ消えた':''}`)}
+  else{miss++;hud();S.no();say(`今のは人間だった！置いてきたのは${miss}人目。${LIVES}人でクビ`,true)}
 }
 function aboard(){
   mode='mirror';t=0;booed=false;S.door();
@@ -547,7 +570,7 @@ function spared(){
 }
 function end(win,why){
   const k=win?'win':miss>=LIVES?'fired':'end';air(k,SPOT[k],{search:true,i:win?(charm==CHARMS?1:0):k=='end'?(got<1?0:got<3?1:got<6?2:3):0});
-  mode=win?'win':'over';t=0;say('');$('play').hidden=true;$('rules').hidden=$('head').hidden=false;$('how').hidden=true;
+  mode=win?'win':'over';t=0;say('');coach('');$('play').hidden=true;$('rules').hidden=$('head').hidden=false;$('how').hidden=true;
   let rec=win&&fare>best;if(rec){best=fare;try{localStorage.setItem('taxi-best',best)}catch{}}
   $('ttl').textContent=win?'朝が来た、勝ち！':'負け';
   $('sub').textContent=win?`売上 ${fare.toLocaleString('ja-JP')}円。${rec?'自己ベスト更新':'自己ベストは '+best.toLocaleString('ja-JP')+'円'}`:why;
