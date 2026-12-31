@@ -249,6 +249,27 @@ function person(n,g){
     gr.visible=false;g.add(gr);p.sock.push(gr)}
 g.visible=false;scene.add(g);people[n]=p;
 }
+// 雪の夜。白い息、降る雪、雪をかぶった地面
+let breath=[],snowM=null,snowMap=null,snowOn=false;
+function buildSnow(){
+  const m=pool(225,235,245,1);m.fog=false;for(let i=0;i<7;i++){const b=mesh(new T.PlaneGeometry(1,1),m.clone(),0,0,0,scene);b.visible=false;b.renderOrder=2.4;breath.push(b)}
+  const N=2600,p=new Float32Array(N*12),e=new Float32Array(N*8),ix=[];for(let i=0;i<N;i++){const a=[hash(i+.23),hash(i+.51),hash(i+.87)];for(let k=0;k<4;k++){p.set(a,(i*4+k)*3);e.set([k%2?1:-1,k>1?1:-1],(i*4+k)*2)}ix.push(i*4,i*4+1,i*4+2,i*4+1,i*4+3,i*4+2)}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('e',new T.BufferAttribute(e,2));g.setIndex(ix);
+  snowM=mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0},z:{value:0},c:{value:new T.Vector3()}},vertexShader:`attribute vec2 e;uniform float t,z;uniform vec3 c;varying float o;varying vec2 q;
+void main(){vec3 s=position;q=e;float sp=.8+.5*s.x;vec3 p=vec3((fract(s.x*7.31+s.y)-.5)*18.+sin(t*.8+s.z*40.)*.35,7.*fract(s.y-t*sp/7.),4.-26.*fract(s.z-z/26.));p.x+=c.x;
+vec4 v=viewMatrix*vec4(p,1.);float d=-v.z;v.xy+=e*(.012+.016*s.z);o=(1.-smoothstep(14.,25.,d))*smoothstep(.6,1.8,d)*(.5+.5*smoothstep(1.,5.,p.y));
+if(abs(p.x-c.x)<1.25&&p.z>-2.4)o=0.;gl_Position=projectionMatrix*v;}`,fragmentShader:'varying float o;varying vec2 q;void main(){float a=o*(1.-smoothstep(.25,1.,length(q)));if(a<.01)discard;gl_FragColor=vec4(vec3(.62,.66,.72),a*.85);}'}),0,0,0,scene);snowM.frustumCulled=false;snowM.renderOrder=2.5;snowM.visible=false;
+  snowMap=ctex(canvas(512,512,(g,w,h)=>{g.fillStyle='#dfe5ec';g.fillRect(0,0,w,h);for(let k=0;k<900;k++){const v=hash(k*1.7);g.fillStyle=v<.5?'#c2ccd8':'#f6f9fc';g.globalAlpha=.10+hash(k)*.16;g.beginPath();g.ellipse(hash(k*2.3)*w,hash(k*3.1)*h,6+hash(k*4.7)*34,4+hash(k*5.9)*15,hash(k)*3,0,TAU);g.fill()}}),true,[2,6]);
+}
+function snow(s,now){
+  const on=!!s.snow;if(on&&!snowM)buildSnow();if(!snowM)return;snowM.visible=on&&s.mode!='mirror';const u=snowM.material.uniforms;u.t.value=now%900;u.z.value=(s.scroll*UNIT)%26;u.c.value.set(LANE,0,0);
+  if(on!=snowOn){snowOn=on;for(const[k,c]of[['road',0x7d848c],['walk',0xc9ced6],['verge',0xc9ced6],['soil',0xb9bfc8]]){const m=mats[k];m.userData.m0??=m.map;m.userData.c0??=m.color.getHex();m.map=on?snowMap:m.userData.m0;m.color.set(on?c:m.userData.c0)}}
+  if(on)scene.fog.density+=.006;
+}
+function breathe(o,s,gx,gy,gz,atDoor,amt,now){
+  if(amt<.02||!breath.length)return;const hx=gx+(atDoor?.12:.1),hy=(atDoor?0:gy)+cur.eyeY-.1,dx=cam.position.x-hx,dz=cam.position.z-gz,L=Math.hypot(dx,dz),far=clamp(L/6,1,1.7),rx=dz/L,rz=-dx/L; // r は画面の右向き
+  breath.forEach((b,i)=>{const n=breath.length,p=(now*.4+hash(o.id))%1*1.25-i*.055,a=p<0?0:smooth(0,.1,p)*(1-smooth(.35,1,p));b.visible=a>.02;const w=.05+p*.34;b.position.set(hx+dx/L*.14+rx*w,hy-.02+p*p*.1+Math.sin(i*2.1)*.015,gz+dz/L*.14+rz*w);b.scale.setScalar((.07+p*.24)*far*(1-i/n*.25));b.quaternion.copy(cam.quaternion);b.material.opacity=a*amt*(atDoor?.3:.42)});
+}
 // 対向車。こちら(+z)を向いて走ってくる
 let onc=null;
 function buildOnc(){
@@ -315,7 +336,7 @@ function dress(o,bust,scare){
     m.color.copy(u.c);if(o.tint&&(k.name=='cloth'||k.name=='obi'))m.color.multiply(TC.setHSL(...o.tint));if(HEAD.test(k.name))k.visible=!(o.kind=='headless'&&!bust);if(SK(k.name))m.color.multiplyScalar(.72);m.roughness=u.r;m.map=u.map;if(m.bumpMap)m.bumpScale=.0022;m.emissive.set(0);m.opacity=1;m.alphaTest=u.a*m.opacity;const tr=u.t||see;if(m.transparent!=tr){m.transparent=tr;m.needsUpdate=true}
     m.envMapIntensity=k.name=='eye'?1.6:SK(k.name)?.55:.4;
     if(k.name=='eye'&&dd){m.map=deadEye;m.color.setScalar(.6);m.roughness=.05;m.envMapIntensity=2}if((k.name=='eye')&&(!!m.map!=!!k.had)){k.had=!!m.map;m.needsUpdate=true}
-    if(SK(k.name)&&dd){m.map=cur.dead[k.name];if(m.bumpMap)m.bumpScale=.0032;m.color.setScalar(.8);m.roughness=.46}if(k.name=='veil')k.visible=!!dd&&!(o.kind=='headless'&&!bust)&&!(bust&&o.sc==1);
+    if(SK(k.name)&&(dd||bust&&o.ride)){m.map=cur.dead[k.name];if(m.bumpMap)m.bumpScale=.0032;m.color.setScalar(.8);m.roughness=.46}if(k.name=='veil')k.visible=!!dd&&!(o.kind=='headless'&&!bust)&&!(bust&&o.sc==1);
     k.castShadow=!u.t;if(k.name.startsWith('collar'))k.visible=(k.name[6]=='L')==!!o.ghost;
     const w=k.morphTargetInfluences;w[0]=0;w[1]=bust?1:0;w[2]=scare?1:0;w[3]=0;w[4]=0;w[5]=0}
   for(const q of cur.pre.children)q.visible=!(o.kind=='headless'&&!bust&&HEAD.test(q.name));
@@ -477,24 +498,24 @@ function frame(now,s){
   for(let i=0;i<CHUNKS;i++){const L=LEN*CHUNKS;const a=i*LEN+s.scroll*UNIT,c=chunks[i],p=(s.place|0)%PLACES.length;c.position.z=(a%L)-L+LEN*1.5;
     if(c.userData.p!=p){c.userData.p=p;c.children.forEach((k,j)=>k.visible=j==p)}
     const q=watch[i],wz=c.position.z-4,a1=smooth(-15,-24,wz);q.position.z=wz;q.material.opacity=a1;q.visible=!win&&a1>.01&&hash(Math.floor(a/L)*7+i*3+2)<.5}
-  oncoming(s,now);
+  oncoming(s,now);snow(s,now);
   // ウインカー。左が点いているあいだ、だいだい色の光が道ばたと客を照らす
   {const w=car.wink,b=s.mode=='stop'||s.mode=='door'?s.blink||0:0;w.a=calm?+!!b:(w.a||0)+(Math.abs(b)-(w.a||0))*(1-Math.exp(-dt*(b?40:16)));w.l.position.set(LANE-1.05,.95,-1.75);w.l.intensity=w.a*1.7}
   // 近くの街灯だけ本物の光にする
   const ls=chunks.map(c=>[c.position.z+5,PLACES[c.userData.p]]).filter(a=>a[0]<6).sort((a,b)=>b[0]-a[0]);near.forEach((l,i)=>{const[z,p]=ls[i]||[-200,PLACES[0]];l.position.set(2.4,5.7,z);l.color.set(p.c);l.intensity=p.i*(1-d*.8)*(!calm&&hash(Math.floor(now*.5)+i*7)<.35&&hash(Math.floor(now*5)+i)<.5?.2:1)});
   sky.material.uniforms.a.value.copy(NIGHT.top).lerp(DAWN.top,d*d);sky.material.uniforms.b.value.copy(NIGHT.low).lerp(DAWN.low,d);sky.material.uniforms.n.value=1-d;scene.fog.color.copy(NIGHT.fog).lerp(DAWN.fog,d*d);scene.fog.density=.026-d*.018;
-  hemi.intensity=.18+d*d*.75;head.intensity=1.25*(1-d*d);hemi.color.set(0x5a6e90).lerp(C('#c9b8bd'),d);sun.intensity=d*d*.9;moon.visible=!win&&!(s.rain>.3);
+  hemi.intensity=.18+d*d*.75;head.intensity=1.25*(1-d*d);hemi.color.set(0x5a6e90).lerp(C('#c9b8bd'),d);sun.intensity=d*d*.9;moon.visible=!win&&!(s.rain>.3)&&!s.snow;
   // 雨。路面が濡れて灯りを映し、稲光で一瞬だけ昼のようになる
   {const w=s.rain||0,fl=calm?0:s.flash||0;if(!rainM)buildRain();rainM.visible=w>.02&&!(s.mode=='mirror');const u=rainM.material.uniforms;u.t.value=now%700;u.z.value=(s.scroll*UNIT)%26;u.a.value=w;u.l.value=fl;u.c.value.set(LANE,0,0);
    car.wet.visible=w>.02;car.wet.material.uniforms.t.value=(s.wipe||0)%2.1;car.wet.material.uniforms.a.value=w;const an=2.3*(1-Math.cos((s.wipe||0)/2.1*TAU))/2;for(const g of car.wipers){g.visible=w>.02;g.rotation.z=-an}
-   for(const[m,r,e]of[[mats.road,.62,.7],[mats.walk,mats.walk.userData.r??=mats.walk.roughness,mats.walk.userData.e??=mats.walk.envMapIntensity]]){m.roughness=lerp(r,.2,w);m.envMapIntensity=lerp(e,1.5,w);m.color.setScalar(m==mats.road?.69-.27*w:(m.userData.c??=m.color.r)*(1-.35*w))}
+   for(const[m,r,e]of[[mats.road,.62,.7],[mats.walk,mats.walk.userData.r??=mats.walk.roughness,mats.walk.userData.e??=mats.walk.envMapIntensity]]){m.roughness=lerp(r,.2,w);m.envMapIntensity=lerp(e,1.5,w);if(!s.snow&&!snowOn)m.color.setScalar(m==mats.road?.69-.27*w:(m.userData.c??=m.color.r)*(1-.35*w))}
    scene.fog.density+=w*.012;hemi.intensity+=fl*1.5;sky.material.uniforms.a.value.lerp(C('#7c8fb4'),fl*.34);sky.material.uniforms.b.value.lerp(C('#a9b6d0'),fl*.36)}
   // 客
   const atDoor=s.mode=='door';car.door.visible=atDoor||(s.mode=='pass'&&s.o==1&&s.t<.8);car.breath.material.opacity=atDoor&&s.guest?.fog?1-smooth(.9,2.7,s.t):0;{const u=car.puff.material.uniforms;if(atDoor){u.a.value=0;for(const b of s.guest?.br||[]){const q=s.t-b,a=smooth(0,.7,q)*(1-smooth(1.1,3,q));if(a>u.a.value){u.a.value=a;u.r.value=lerp(.06,.17,smooth(0,.9,q))*(1-.3*smooth(1.1,3,q))}}}else u.a.value*=Math.exp(-dt*4);car.puff.visible=u.a.value>.01}
   car.dome.intensity=atDoor?1.35*(calm||hash(Math.floor(now*8))>.12?1:.35)*(1-(s.ajar||0)*.45):0;if(s.gone>1.02&&s.gone<1.32)car.dome.intensity=0;car.door.position.z=(s.ajar||0)*1.75;const reach=atDoor?smooth(.15,.75,s.t):s.mode=='pass'&&s.o==1?1:0;
   const inCab=s.mode=='mirror'||(s.mode=='over'&&s.booed),o=win?null:s.guest,gz=-s.z*UNIT;
-  const scare=inCab&&o?.ghost&&s.booed;if(inCab)dress(o&&(!o.ghost||scare)?o:null,true,scare);else dress(o,false,false);
-  const out=!inCab&&o&&gz<6;lampRig.visible=!!out;puddle.visible=out&&o.tell=='wet';flameL.intensity=0;for(const f of flames)f.visible=false;
+  const scare=inCab&&o?.ghost&&s.booed&&!o.ride;if(inCab)dress(o&&(!o.ghost||scare||o.ride)?o:null,true,scare);else dress(o,false,false);
+  const out=!inCab&&o&&gz<6;lampRig.visible=!!out;puddle.visible=false;for(const b of breath)b.visible=false;flameL.intensity=0;for(const f of flames)f.visible=false;
   // 異変の見え具合 0-1。遠くでは必ず0で、人間と見分けがつかない
   // 顔まわりの異変はドアの前で待つうちににじみ出る。影と足は、着く直前に薄れていく
   const face=FACE.includes(o?.tell),fromDoor=s.mode=='pass'&&s.o==1;
@@ -510,8 +531,9 @@ function frame(now,s){
     shd.value=o.tell=='noshadow'?rev:0;if(o.tell=='nofeet')cut.value=rev;
     if(o.tell=='clear')for(const{material:m}of cur.m){m.opacity=lerp(1,atDoor?.55:fl?.22:.7,rev);m.alphaTest=m.userData.a*m.opacity}
     if(o.tell=='eyes')for(const k of cur.m)if(k.name=='eye')k.material.color.copy(k.material.userData.c).multiplyScalar(1-rev);
-    if(o.tell=='wet')for(const k of cur.m){const m=k.material,u=m.userData,sk=SK(k.name);m.roughness=lerp(u.r,k.name=='eye'?.05:.16,rev);m.envMapIntensity=lerp(k.name=='eye'?1.6:sk?.55:.4,1.5,rev);m.color.copy(u.c).multiplyScalar((sk?.72:1)*lerp(1,sk?.82:.42,rev))}
-    drips.visible=puddle.visible=o.tell=='wet'&&rev>.02;puddle.scale.setScalar(Math.max(.001,rev));
+    const W=o.tell=='wet'?rev:s.wetAll&&!o.plain?(o.tell=='dry'?1-rev:1):0;
+    const dryUp=W||cur.damp;cur.damp=W>0;if(dryUp||o.tell=='dry')for(const k of cur.m){const m=k.material,u=m.userData,sk=SK(k.name);m.roughness=lerp(u.r,k.name=='eye'?.05:s.wetAll?.27:.16,W);m.envMapIntensity=lerp(k.name=='eye'?1.6:sk?.55:.4,1.5,W);if(k.name=='eye'&&o.tell=='eyes')continue;m.color.copy(u.c).multiplyScalar((sk?.72:1)*lerp(1,sk?.82:.42,W));if(o.tint&&(k.name=='cloth'||k.name=='obi'))m.color.multiply(TC.setHSL(...o.tint))}
+    drips.visible=puddle.visible=W>.02;puddle.scale.setScalar(Math.max(.001,W));
     lampRig.position.set(GX,0,gz);// 歩道の奥から出てきて、車が停まるときは縁石まで寄る。人間もお化けも同じ動き
     const come=s.mode=='come'&&!calm;if(come)o.way??=o.plain?0:pickWay();
     const at=come?WAYS[o.way](clamp(s.t/(o.out*.85),0,1)):null,wx0=o.wx??(at?at[0]:0),wz0=o.wz??(at?at[1]:0),tn0=o.tn??(at?at[2]:0),ease=s.mode=='stop'&&!calm?1-Math.exp(-dt*2.6):0;
@@ -532,7 +554,9 @@ function frame(now,s){
       for(const k of cur.m){const m=k.material,w=k.morphTargetInfluences;w[0]=0;w[1]=1-reach;w[3]=reach-knock;w[2]=.35+.25*Math.sin(now*1.1);w[4]=0;m.opacity=.8+.1*Math.sin(now*2.3);m.alphaTest=m.userData.a*m.opacity;if(!/hair|veil|strand|eye/.test(k.name))m.emissive.setRGB(.03,.045,.06)}
       flameL.position.set(gx+.25,1.5,gz+.55);flameL.intensity=.55+Math.sin(now*9)*.1;
       flames.forEach((f,i)=>{const a=now*.9+i*Math.PI;f.visible=true;f.scale.setScalar(.75);f.material.uniforms.t.value=now+i*7;f.position.set(gx+Math.cos(a)*.6*(1-reach*.5),1.5+Math.sin(a*1.6)*.2,gz+Math.sin(a)*.35);f.lookAt(cam.position)})}
-    if(o.tell=='wet'){puddle.position.set(gx,gy-.15,gz);for(let i=0;i<46;i++){const p=(hash(i)+now*(.55+hash(i+9)*.5))%1,y=lerp(lerp(.55+hash(i+5)*.95,cur.eyeY+.1-hash(i+5)*.16,reach),lerp(.16,.9,reach),p*p);M4.makeTranslation(lerp((hash(i+20)-.5)*.62,.13+hash(i+20)*.05,reach),y,lerp((hash(i+30)-.5)*.34+.03,(hash(i+30)-.5)*.24-.05,reach));M4.scale(tmp.set(1,1.6+p*2.4,1));drips.setMatrixAt(i,M4)}drips.instanceMatrix.needsUpdate=true}
+    // 寒い夜は、生きている人の息だけが白い
+    if(s.snow&&!o.plain)breathe(o,s,gx,gy,gz,atDoor,o.tell=='nobreath'?1-rev:1,now);
+    if(W>.02){puddle.position.set(gx,gy-.15,gz);for(let i=0;i<46;i++){const p=(hash(i)+now*(.55+hash(i+9)*.5))%1,y=lerp(lerp(.55+hash(i+5)*.95,cur.eyeY+.1-hash(i+5)*.16,reach),lerp(.16,.9,reach),p*p);M4.makeTranslation(lerp((hash(i+20)-.5)*.62,.13+hash(i+20)*.05,reach),y,lerp((hash(i+30)-.5)*.34+.03,(hash(i+30)-.5)*.24-.05,reach));M4.scale(tmp.set(1,1.6+p*2.4,1));drips.setMatrixAt(i,M4)}drips.instanceMatrix.needsUpdate=true}
     if(o.tell=='fire'){flames.forEach((f,i)=>{const a=now*1.6;f.visible=!i&&rev>.02;f.scale.setScalar(Math.max(.001,rev*(fl?.9:lerp(.4,.55,reach))));f.material.uniforms.t.value=now+i*7;f.position.set(gx+Math.cos(a)*.42*(1-reach)-reach*.3,1.38+Math.sin(a*1.7)*.08,gz-.3*(1-reach)+Math.cos(a)*.3*reach)/* 背中に隠れ、ときどき肩ごしにのぞく */;f.lookAt(cam.position)});flameL.position.set(lerp(GX+.4,gx-.05,reach),1.75,gz+lerp(.6,.4,reach));flameL.intensity=(.22+Math.sin(now*13)*.04)*rev*(fl?7:lerp(1,6,reach))}
   }
   // 視線。客に近づくほどそちらを向き、目をこらす
@@ -561,7 +585,7 @@ function frame(now,s){
       if(scare&&o.sc==1){g.rotation.z=Math.PI;g.position.y=1.15+cur.eyeS+(1-q)*.42;g.position.z=lerp(.1,.46,s.mode=='over'?1:q)}
       else if(scare&&o.sc==2){const u=s.mode=='over'?1:smooth(0,1.1,s.t-2);g.position.y-=(1-u)*.5;g.position.z=lerp(.2,.52,u);g.rotation.z=.42*u;g.position.x+=.42*u*(cur.eyeS-.0)*.98;g.position.y+=cur.eyeS*(1-Math.cos(.42*u))}
       const jit=scare&&!calm?(lerp(hash(Math.floor(now*9)),hash(Math.floor(now*9)+1),smooth(.5,1,now*9%1))-.5)*1.7*(s.mode=='over'?.45:1):0;for(const m of cur.m){const w=m.morphTargetInfluences;w[5]=scare?(calm?.6:jit):.75*smooth(.3,2.2,s.t);w[4]=0;w[2]=scare?(calm?1:.95+Math.sin(now*5.3)*.1+Math.sin(now*23)*.04):0}}
-    const f=calm?1:scare?(hash(Math.floor(now*14))<.25?.3:1):o?.ghost?(1-.85*smooth(.5,1.9,s.t))*(hash(Math.floor(now*9))<.3?.4:1):1;cab.key.intensity=(scare?.95:1.15)*f;cab.low.intensity=scare?.42*f:0;cab.rim.intensity=scare?.35:.9;cab.key.color.set(scare?0xb8d4e6:0xffd9ab);cab.fill.intensity=scare?.05:.25+d*.3;cab.back.position.x=(s.v||calm)?0:Math.sin(now*.5)*.12;
+    const f=calm?1:scare?(hash(Math.floor(now*14))<.25?.3:1):o?.ghost&&!o.ride?(1-.85*smooth(.5,1.9,s.t))*(hash(Math.floor(now*9))<.3?.4:1):1;cab.key.intensity=(scare?.95:1.15)*f;cab.low.intensity=scare?.42*f:0;cab.rim.intensity=scare?.35:.9;cab.key.color.set(scare?0xb8d4e6:0xffd9ab);cab.fill.intensity=scare?.05:.25+d*.3;cab.back.position.x=(s.v||calm)?0:Math.sin(now*.5)*.12;
     R.setRenderTarget(cabRT);R.render(cab,cabCam);R.setRenderTarget(null)}
   if(!inCab&&wasCab){dress(null);R.setRenderTarget(cabRT);R.render(cab,cabCam);R.setRenderTarget(null);curKey='x'}wasCab=inCab;car.veil.visible=mir>.01;car.veil.material.opacity=mir*.72;
   fin.uniforms.t.value=calm?0:now%10;fin.uniforms.red.value=scare?.35:0;fin.uniforms.ex.value=1.12;

@@ -68,10 +68,12 @@ h1{margin:0;font:400 clamp(32px,7vw,52px)/1.1 "Dela Gothic One","Zen Maru Gothic
 #rules p{margin:0 0 8px}#how small{display:block;margin:-6px 0 12px;font-size:13px;opacity:.7}
 #two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
 #two>div{background:#22282c;border-radius:12px;padding:10px 8px;text-align:center;font-weight:700}#two b{font-size:22px}
-#two span{display:block;margin-top:6px;border-radius:10px;padding:7px 4px;font-size:18px}#two .go{background:#ff4b33;color:#200500}#two .no{background:#5a6972}
+#two span{display:block;margin-top:6px;border-radius:10px;padding:7px 4px;font-size:18px}#two .a{background:#ff4b33;color:#200500}#two .b{background:#5a6972}#two:not(.rev)>:first-child .b,#two:not(.rev)>:last-child .b+.a,#two.rev>:first-child .a,#two.rev>:last-child .b{display:none}
+#nights{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}#nights button{min-height:52px;border:2px solid #39434a;border-radius:12px;background:#1b2023;color:#cfd6d8;font:inherit;font-size:14px;line-height:1.3;padding:6px 8px;text-align:left;cursor:pointer}#nights b{display:block;font-size:17px;color:#fff}#nights button[aria-pressed=true]{border-color:#ffb45a;background:#33291a}#nights button:focus-visible{outline:3px solid #ffb45a;outline-offset:2px}
 #how details{margin:0 0 8px;background:#1b2023;border-radius:10px;padding:0 12px}#how summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}#how summary::before{content:"＋";margin-right:8px;color:#ffb45a}#how details[open] summary::before{content:"－"}
 #rules #rl2{display:block}#rules #rl2 li{background:none;padding:0 0 6px 1em;text-indent:-1em}#rules #rl2 li::before{content:"・"}#how small{margin-top:4px}
 #coach,#say,#head p{text-wrap:balance}
+#start{position:sticky;bottom:12px;z-index:3;box-shadow:0 -10px 24px 14px #0f1315}
 #coach{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:10px 16px;border-radius:14px;background:#ffd95a;color:#2a1a00;font-weight:700;font-size:18px;line-height:1.35;text-align:center;box-shadow:0 4px 18px #000a}
 .big.tip{outline:4px solid #ffd95a;outline-offset:3px;animation:tip .9s ease-in-out infinite alternate}@keyframes tip{to{outline-offset:7px}}
 #rules ul{margin:0 0 14px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
@@ -79,12 +81,13 @@ h1{margin:0;font:400 clamp(32px,7vw,52px)/1.1 "Dela Gothic One","Zen Maru Gothic
 </style>
 <section id="dash">
 <div id="rules">
+<div id="nights" role="group" aria-label="夜を選ぶ"></div>
 <div id="how">
-<div id="two"><div><b>人間</b>なら<span class="go">停まる</span></div><div><b>お化け</b>なら<span class="no">通り過ぎる</span></div></div>
-<p>道ばたで手を挙げる人を、よく見て決めよう。停まったあとも、ドアの前でもう一度たしかめられるよ。</p>
+<div id="two"><div><b>人間</b>なら<span class="a">停まる</span><span class="b">通り過ぎる</span></div><div><b>お化け</b>なら<span class="b">通り過ぎる</span><span class="a">停まる</span></div></div>
+<p id="tip"></p>
 <details><summary>お化けの見つけ方</summary>
 <p>街灯がふっと消えたときと、車のすぐそばに来たときがチャンス。</p>
-<ul><li>影がない</li><li>足がない</li><li>体が透けている</li><li>目が真っ黒</li><li>雨でもないのに、ずぶ濡れ</li><li>そばに火の玉</li><li>さっき乗せた人が、また立っている</li></ul></details>
+<ul><li>影がない</li><li>足がない</li><li>体が透けている</li><li>目が真っ黒</li><li>雨でもないのに、ずぶ濡れ</li><li>そばに火の玉</li><li>さっき乗せた人が、また立っている</li><li>第二夜：大雨なのに濡れていない</li><li>第三夜：息が白くない</li></ul></details>
 <details><summary>くわしいルール</summary>
 <ul id="rl2"><li>お化けを乗せても、お守りが2回まで守ってくれる。3回目で負け。</li><li>人間を3回置いていくと、会社をクビになって負け。</li><li>お化けの前で停まると、のろいが1つつく。3つたまると負けに近づく。遠くで見抜いて通り過ぎると、1つ消える。</li><li>早く決めるほど、料金が高い。</li><li>人を乗せるたびに、見分けるのが難しくなる。</li><li>ラジオは、次のお化けのヒントを言うことがある。無線は、夜が深くなるとあてにならない。</li></ul></details>
 <small>音声：HTS voice “Mei” © 名古屋工業大学 MMDAgent Project Team（CC BY 3.0、加工あり）</small></div>
@@ -111,17 +114,53 @@ h1{margin:0;font:400 clamp(32px,7vw,52px)/1.1 "Dela Gothic One","Zen Maru Gothic
 <script>
 {
 const $=i=>document.getElementById(i),cv=$('cv');
-const GOAL=8,LIVES=3,CHARMS=2,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let GOAL=8;const LIVES=3,CHARMS=2,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const pick=a=>a[Math.random()*a.length|0],rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 // お化けの手がかり
-const TELL={clear:'体が透けていた',fire:'人魂がついていた',nofeet:'足がなかった',wet:'雨でもないのにずぶ濡れだった',eyes:'目が真っ黒だった',noshadow:'影がなかった',twin:'さっき降ろした客と、同じ人だった',plain:'どう見ても、この世の人ではなかった'};
+const TELL={clear:'体が透けていた',fire:'人魂がついていた',nofeet:'足がなかった',wet:'雨でもないのにずぶ濡れだった',eyes:'目が真っ黒だった',noshadow:'影がなかった',dry:'大雨なのに、濡れていなかった',nobreath:'息が白くなかった',twin:'さっき降ろした客と、同じ人だった',plain:'どう見ても、この世の人ではなかった'};
 // 難しさ。0人目が0、7人目が1で、一人乗せるごとに少しずつ上がる
-const lv=()=>Math.min(1,got/7),grade=(a,b)=>a+(b-a)*lv();
+const lv=()=>Math.min(1,N.lv0+(1-N.lv0)*got/(GOAL-1)),grade=(a,b)=>a+(b-a)*lv();
 // 異変は、わかりやすい順に一人ごとに一つずつ増える。新しいものほど出やすく、後半は初めの二つが出なくなる
 const ORDER=['clear','fire','nofeet','wet','eyes','noshadow'];
-const RAIN=[0,0,0,.7,1]; // 場所ごとの雨の強さ。雨のあいだは、ずぶ濡れは手がかりにならないので出さない
-const tells=()=>{const a=ORDER.slice(got<5?0:got-4>2?2:got-4,got+2).filter(k=>k!='wet'||got<3||got>5);if(seen.length>1&&!twinned&&got>2)a.push('twin');const b=a.filter(k=>k!=lastTell);return b.length?b:a};
+// 四つの夜。見分け方が夜ごとに変わる。声は EXTRA の同じ名前の組を使う（第一夜だけは元の組）
+const EXTRA={
+  n2i:['ニュースをお伝えします。見つかったはずのタクシーが、港から、また、いなくなりました。外は、激しい雨です','海ぞいで、大雨なのに、まったく濡れていない人を見た、という通報が、相次いでいます'],
+  n2g:['本部より、六号車。雨の中、濡れていないお客さまは、乗せないでください。どうぞ'],
+  n2f:['海ぞいの道です。傘もないのに、髪が乾いたままの人に、ご注意ください','お便りです。「土砂降りなのに、そのお客さんの座席だけ、乾いていました」','波の音が、聞こえますか。……いま、車の、下からです'],
+  n2w:['おはようございます。朝のニュースです。けさ、港で、古いタクシーが、引き上げられました。屋根には、六、と書かれています'],
+  n2l:['雨は、やみませんでした。六号車は、いまも、海の底を、走っています'],
+  n3i:['大みそかの夜です。雪の降る町に、除夜の鐘が、聞こえてきます。今年最後の運行は、六号車です','お便りです。「去年の大みそか、タクシーを待っていた人の、息が、白くなかったんです」'],
+  n3g:['本部より、六号車。今夜は、冷えます。お客さまの息を、よく見てください。どうぞ'],
+  n3f:['鐘が、鳴っています。白い息を、数えてください。……一人、足りません','お便りです。「となりに立っていた人だけ、息が、見えなかったんです」','まもなく、年が明けます。去年のお客さまは、まだ、乗っていますか'],
+  n3w:['新年、あけましておめでとうございます。六号車の運転手は、いまも、この町を、走っているそうです'],
+  n3l:['除夜の鐘は、百九回、鳴りました。……一回、多いですね'],
+  n4i:['この番組を聴いているのは、もう、生きている方では、ありません。……六号車の、運転手さん','あの夜の事故で、家に帰れなくなった方たちが、道で、待っています。どうか、送ってあげてください'],
+  n4g:['六号車。今夜のお客さまは、お化けです。生きている方は、乗せないでください。どうぞ'],
+  n4f:['お便りです。「ずっと、待っていました。やっと、停まってくれましたね」','運転手さん。あなたも、あの夜から、ずっと、走っていますね','最後のお便りです。「ありがとう。もう、まっすぐ、帰れます」'],
+  n4w:['おはようございます。朝のニュースです。お化けを見たという通報は、昨夜で、ぴたりと、なくなりました。……六号車、お疲れさまでした'],
+  n4l:['夜は、明けませんでした。お客さまは、まだ、道で、待っています']
+};
+const NIGHTS=[
+  {name:'第一夜',sub:'はじめての夜勤',tip:'道ばたで手を挙げる人を、よく見て決めよう。停まったあとも、ドアの前でもう一度たしかめられるよ。',goal:8,lv0:0,route:[0,1,2,3,4,5,6,7],rain:g=>[0,0,0,.7,1][g]||0},
+  {name:'第二夜',sub:'どしゃぶりの港',key:'n2',tip:'大雨の夜。生きている人は、みんなずぶ濡れ。濡れていない人がいたら、お化けだよ。',goal:6,lv0:.2,route:[3,0,4,3,1,3],rain:()=>1,wet:true,main:'dry',also:['clear','eyes','nofeet','noshadow'],
+   teach:['雨でずぶ濡れ。人間だ！「停まる」を押そう','あの人だけ、濡れていない！「通り過ぎる」を押そう','ここからは自分で。服と足もとの水を見よう'],
+   dest:['傘、飛ばされちゃって。びしょびしょですみません','シート、濡らしちゃいますね','全然濡れてない人が、立っていましたよ。この雨なのに','港まで。船は、もう出ませんけどね','やっと停まってくれた。凍えるところでした'],end:'昔、ここでタクシーが海に落ちたそうですね。たしか、六号車',
+   win:'雨が上がった。海から、何かが引き上げられている。',lose:'雨は、朝になってもやまなかった。'},
+  {name:'第三夜',sub:'雪の大みそか',key:'n3',tip:'雪の夜。生きている人は、息が白い。息が白くならない人がいたら、お化けだよ。',goal:6,lv0:.3,route:[1,0,4,1,3,4],rain:()=>0,snow:true,main:'nobreath',also:['clear','fire','nofeet','eyes','noshadow'],
+   teach:['息が白い。人間だ！「停まる」を押そう','息が、白くならない……。「通り過ぎる」を押そう','ここからは自分で。口もとの白い息を見よう'],
+   dest:['駅まで。今年は、実家に帰るって約束したんです','初詣に行くんです。神社までお願いします','年越しそば、間に合うかなあ','うう、寒い。ほら、息が真っ白'],end:'運転手さん。……さっきから、息が、白くないですよ',
+   win:'年が明けた。バックミラーに、自分の顔だけが映っていない。',lose:'鐘が鳴りやんでも、夜は明けなかった。'},
+  {name:'最終夜',sub:'お化けの送り迎え',key:'n4',rev:true,tip:'今夜だけは逆。帰れなくなったお化けを乗せて、家に送ろう。生きている人間は、乗せてはいけない。',goal:6,lv0:.35,route:[4,0,2,1,3,4],rain:()=>0,also:['clear','fire','nofeet','wet','eyes','noshadow'],
+   teach:['お化けのお客さんだ。今夜は「停まる」を押そう','生きている人間だ。今夜は「通り過ぎる」を押そう','ここからは自分で。お化けを見つけて乗せよう'],
+   dest:['やっと、帰れる。ありがとう','あの角で、降ろしてください。家が、あった所なんです','三十年、待っていました','娘に、ただいまって、言いたかったの','あたたかい車ですね'],end:'これで、最後です。……運転手さんも、もう、休んでください',
+   win:'全員、家に帰った。六号車も、もう走らなくていい。',lose:'帰れないお化けが、まだ道に立っている。'}
+];
+let night=0,N=NIGHTS[0];
+// 今夜、乗せるべき客か
+const good=g=>N.rev?g.ghost:!g.ghost;
+// 第一夜。雨のあいだは、ずぶ濡れは手がかりにならないので出さない
+const tells=()=>{if(night){const a=[...N.also];if(!N.rev&&seen.length>1&&!twinned&&got>2)a.push('twin');const b=a.filter(k=>k!=lastTell);return b}const a=ORDER.slice(got<5?0:got-4>2?2:got-4,got+2).filter(k=>k!='wet'||got<3||got>5);if(seen.length>1&&!twinned&&got>2)a.push('twin');const b=a.filter(k=>k!=lastTell);return b.length?b:a};
 const FIT=World.FITS;
 // 札を切るように配る。全部出るまで同じものは出ず、配り直しても続けて同じにはならない
 const decks={};let dealt={};
@@ -159,11 +198,20 @@ function makeGuest(ghost,tell){
 }
 
 // 一人乗せてロックするごとに走る場所が変わる（PLACES と同じ並び。8人目の後の朝は海沿い）
-const ROAD=['夜の商店街','田んぼの一本道','旧黒沢隧道','海沿いの道','墓地の裏道'];
+const ROAD=['夜の商店街','田んぼの一本道','旧黒沢隧道','海沿いの道','墓地の裏道……念仏が聞こえる'];
 
 // 状態
 let nth=0,callNext=false,hit=0,pull=0,place=0,leg=1.1,mode='title',t=0,scroll=0,z=3,guest=makeGuest(true,'nofeet'),got=0,miss=0,curse=0,charm=CHARMS,fare=0,streak=0,last=null,n=0,dur=6,best=0,line='',booed=false,sound=true,ac=null;
-try{best=+localStorage.getItem('taxi-best')||0}catch{}
+let done={},next=false;
+try{done=JSON.parse(localStorage.getItem('taxi-done')||'{}')||{}}catch{}
+// 夜を選ぶ。説明もその夜のものに変わる
+function setNight(i){night=clamp(i|0,0,3);N=NIGHTS[night];GOAL=N.goal;best=0;try{best=+localStorage.getItem('taxi-best'+(night||''))||0}catch{}}
+function chips(){$('nights').innerHTML=NIGHTS.map((q,i)=>`<button data-n="${i}" aria-pressed="${i==night}"><b>${q.name}${done[i]?' ✓':''}</b>${q.sub}</button>`).join('')}
+function choice(i){
+  setNight(i);next=false;chips();$('how').hidden=false;$('two').classList.toggle('rev',!!N.rev);$('tip').textContent=N.tip;
+  $('ttl').textContent='お化けタクシー';$('sub').textContent=N.rev?`お化けを${GOAL}人、家まで送ったら勝ち。人間を3回乗せたら負け。`:`夜明けまでに人間を${GOAL}人乗せたら勝ち。お化けを3回乗せたら負け。`;
+  if(!$('start').disabled)$('start').textContent=N.name+'に出発する';
+}
 z=1.75;
 
 let dest=null; // 音の行き先。null ならそのまま出す
@@ -255,7 +303,7 @@ function shake(dt,acc){
   vib.sp=espd;vib.idle=stalled||['title','over'].includes(mode)?0:espd<.4?1:.45;
 }
 function engine(dt,v){
-  if(!eng)return;const T=ac.currentTime,run=!['title','over'].includes(mode),ghostIn=mode=='mirror'&&guest?.ghost;
+  if(!eng)return;const T=ac.currentTime,run=!['title','over'].includes(mode),ghostIn=mode=='mirror'&&guest&&!good(guest);
   // お化けが乗ると、せき込んで止まる
   if(ghostIn&&!stalled&&t>.75){stalled=true;vib.vy-=.2;vib.vp+=.3;buzz([60,70,60,50,90]);for(const w of[0,.17,.3])tone(70,34,.13,'sawtooth',.16,w);hiss(.5,400,120,.25,.34,.7)}
   if(!ghostIn&&stalled&&mode=='cruise'){stalled=false;engineStart()}
@@ -272,23 +320,36 @@ function engine(dt,v){
   if(blink&&blinkOn!=eng.k&&run){eng.k=blinkOn;hiss(.014,blinkOn?3400:2300,1600,.3,0,3);tone(blinkOn?1250:900,700,.014,'square',.045)}if(!blink)eng.k=false
 }
 
+// ---- 墓地の裏道だけ、遠くから念仏と木魚が聞こえる。近づくほど大きくなり、街灯が切れた瞬間に、ぴたりとやむ
+let nen=null;
+function nenbutsu(){
+  if(!ac)return;const here=place%5==4&&!['title','over','win'].includes(mode);
+  if(!nen){if(!here)return;const g=ac.createGain();g.gain.value=0;g.connect(ac.destination);nen={g};clip('nenbutsu').then(b=>{if(!b)return;const n=ac.createBufferSource();n.buffer=b;n.loop=true;n.loopEnd=Math.min(14.88,b.duration);n.connect(g);n.start()})}
+  const cut=mode=='come'&&guest?.zap==1||mode=='mirror'&&!good(guest),v=!here||cut||!sound||intro>=0?0:mode=='come'?.3+.45*clamp(t/dur,0,1):mode=='door'||mode=='stop'?.6:mode=='mirror'?.22:.3;
+  nen.g.gain.setTargetAtTime(v*(rtalk?.6:1),ac.currentTime,cut?.02:.5);
+}
+
 // ---- ウインカー。停まるときは左、また走り出すときは右。-1 左、1 右、0 消灯
 let blink=0,blinkOn=false,blinkT=0;
 function signal(dt){
-  const human=mode=='mirror'&&!guest.ghost,to=mode=='stop'||mode=='door'||human&&!guest.locked?-1:(mode=='pass'&&guest.door&&t<1.7)||human||(mode=='cruise'&&got>0&&t<1.3&&leg>3)?1:0;
+  const human=mode=='mirror'&&good(guest),to=mode=='stop'||mode=='door'||human&&!guest.locked?-1:(mode=='pass'&&guest.door&&t<1.7)||human||(mode=='cruise'&&got>0&&t<1.3&&leg>3)?1:0;
   if(to!=blink){blink=to;blinkT=0}else blinkT+=dt;blinkOn=!!blink&&blinkT%.74<.37;
   $('il').classList.toggle('on',blinkOn&&blink<0);$('ir').classList.toggle('on',blinkOn&&blink>0);
 }
 
 // ---- 雨。屋根を叩く音、ワイパー、遠雷
 let rain=0,wipe=0,flash=0,boltT=8,rs=null;const WIPE=2.1;
+let bellT=4;
+// 除夜の鐘。遠くで一つ鳴り、長くうなる
+function bell(){for(const[f,v,d]of[[98,.2,6],[99.1,.16,7],[163,.1,4.5],[233,.07,3.4],[311,.045,2.4],[437,.03,1.5]])tone(f,f*.995,d,'sine',v);hiss(.12,500,220,.16,0,.8)}
 function weather(dt){
-  const run=!['title','over','win'].includes(mode),to=run?RAIN[got]||0:0;
+  const run=!['title','over','win'].includes(mode),to=run?N.rain(got):0;
   if(mode=='mirror'&&to<rain);else rain+=(to-rain)*(1-Math.exp(-dt*(to>rain?.55:1.1)));if(mode=='win'||rain<.004)rain=0;
   const w0=wipe;if(rain>.06||wipe%WIPE>.05)wipe+=dt;else wipe=0;
   flash*=Math.exp(-dt*7);if(!ac)return;
   if(!rs&&rain){const mk=(type,f,q)=>{const n=noiseSrc(),b=ac.createBiquadFilter(),g=ac.createGain();b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.value=0;n.connect(b).connect(g).connect(ac.destination);n.start();return g};rs=[mk('lowpass',620,.6),mk('bandpass',2600,.5)]}
   if(rs){const on=sound&&run?rain:0,T=ac.currentTime;rs[0].gain.setTargetAtTime(on*.17,T,.2);rs[1].gain.setTargetAtTime(on*(mode=='door'&&guest?.step?.075:.035),T,.2);if(on>.1&&Math.random()<dt*14*on)hiss(.02,rnd(900,2200),700,rnd(.05,.16),0,2)}
+  if(N.snow&&run&&(bellT-=dt)<0){bellT=rnd(13,18);bell()}
   if(run&&rain>.06&&Math.floor(w0/WIPE*2)!=Math.floor(wipe/WIPE*2)){hiss(.05,500,260,.2,0,1);tone(88,60,.06,'triangle',.08);hiss(.62,900,1500,.05,.14,5)}
   if(run&&rain>.45&&mode!='mirror'&&(boltT-=dt)<0){boltT=rnd(9,17);flash=1;setTimeout(()=>flash=Math.max(flash,.8),150);const w=rnd(.7,1.8);hiss(.5,900,200,.3,w,.6);hiss(3.2,210,60,.8,w+.1,.5);tone(58,30,2.4,'triangle',.22,w+.1)}
 }
@@ -300,7 +361,7 @@ function traffic(dt,v){
   const run=['cruise','come','stop','door','pass'].includes(mode);
   if(mode=='win'||mode=='title')onc=null;
   if(!onc&&run&&intro<0&&(oncT-=dt)<0){
-    let k=Math.random()<.35?1:0;const far=mode=='cruise'&&leg-t>3;if(got>=3&&got<6&&!met[2]&&far)k=2;else if(got>=6&&!met[3]&&far)k=3;
+    let k=Math.random()<.35?1:0;const far=mode=='cruise'&&leg-t>3;if(night){if(night==3&&got>=2&&!met[3]&&far)k=3}else if(got>=3&&got<6&&!met[2]&&far)k=2;else if(got>=6&&!met[3]&&far)k=3;
     met[k]=1;onc={z:-92,v:k>1?8.5:rnd(10,14.5),kind:k,horn:k<2&&got>1&&Math.random()<.2,id:Math.random()*99|0};
   }
   if(onc){const o=onc;o.z+=(o.v+Math.max(0,v)*6.2)*dt;
@@ -403,7 +464,7 @@ function note(m,T,d,type,v){
 function music(){
   if(!ac||ac.state!='running')return;
   if(!bus){bus=ac.createGain();bus.gain.value=0;const q=ac.createBiquadFilter();q.type='lowpass';q.frequency.value=3600;bus.connect(q).connect(ac.destination);drone()}
-  const T=ac.currentTime,on=sound&&(['cruise','come','stop','door','pass'].includes(mode)||(mode=='mirror'&&!guest.ghost));
+  const T=ac.currentTime,on=sound&&(['cruise','come','stop','door','pass'].includes(mode)||(mode=='mirror'&&good(guest)));
   if(on!=playing){playing=on;duck=-1;bus.gain.cancelScheduledValues(T);bus.gain.setTargetAtTime(on?.8:0,T,on?.25:.06)}
   if(on&&duck!=rtalk){duck=rtalk;bus.gain.setTargetAtTime(duck?.42:.8,T,.2)}
   if(!on)return;
@@ -455,18 +516,21 @@ const btn=on=>{$('take').disabled=$('pass').disabled=!on};
 function begin(d){
   try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}
   step=0;
-  got=place=d?.got||0;miss=d?.miss||0;curse=d?.curse||0;charm=d?.charm??CHARMS;fare=d?.fare||0;seen=[...(d?.seen||[])];nth=0;intro=-1;rained=false;rain=0;onc=null;oncT=6;met={};lastTell='';twinned=false;kinds=0;callNext=false;prevFit='';streak=0;last=null;
+  got=d?.got||0;place=N.route[got%N.route.length];bellT=4;miss=d?.miss||0;curse=d?.curse||0;charm=d?.charm??CHARMS;fare=d?.fare||0;seen=[...(d?.seen||[])];nth=0;intro=-1;rained=false;rain=0;onc=null;oncT=6;met={};lastTell='';twinned=false;kinds=0;callNext=false;prevFit='';streak=0;last=null;
   $('rules').hidden=$('head').hidden=true;$('play').hidden=false;engineStart();hud();depart();
 }
 // 新しい場所へ。景色を見せてから客を出す
-let intro=-1,introSeen=false,rained=false;
+let intro=-1,introSeen={},rained=false;
 function introNext(){
-  if(++intro<INTRO.length){air('intro',INTRO,{i:intro,search:!intro});if(!intro){label('通り過ぎる','放送を飛ばす');$('take').disabled=false}}
-  else if(intro==INTRO.length){btn(false);label('通り過ぎる','停まる');air('go',CB.go,{cb:true})}
+  const L=N.key?EXTRA[N.key+'i']:INTRO;
+  if(++intro<L.length){air(N.key?N.key+'i':'intro',L,{i:intro,search:!intro});if(!intro){label('通り過ぎる','放送を飛ばす');$('take').disabled=false}}
+  else if(intro==L.length){btn(false);label('通り過ぎる','停まる');if(N.key)air(N.key+'g',EXTRA[N.key+'g'],{cb:true});else air('go',CB.go,{cb:true})}
   else{intro=-1;leg=t+.2}
 }
-function depart(){place=got;cruise();leg=3.4;if(got==4||got==6){leg=4.6;onc=null;oncT=.3} // 走っているあいだに、四号車や「六」のタクシーとすれ違う
-  if(!introSeen&&!got){introSeen=true;intro=-1;leg=99;say('今夜の乗務をはじめる');return introNext()}say(ROAD[place%ROAD.length]+({2:'……夜が深くなってきた',3:'……雨が降ってきた',4:'……雨が強くなってきた',5:'……雨が、急にやんだ。何かがおかしい',7:'……最後の一人。ドアは少しずつ開けよう'}[got]||''));
+function depart(){place=N.route[got%N.route.length];cruise();leg=3.4;if(night?night==3&&got==2:got==4||got==6){leg=4.6;onc=null;oncT=.3} // 走っているあいだに、四号車や「六」のタクシーとすれ違う
+  if(!introSeen[night]&&!got){introSeen[night]=true;intro=-1;leg=99;say(N.name+'　'+N.sub);return introNext()}
+  if(night){say(ROAD[place%ROAD.length]+(got==GOAL-1?'……最後の一人。ドアは少しずつ開けよう':''));if(!radioOn&&got>=4)radioSwitch(true,1);else if(got%2==0)air(N.key+'f',EXTRA[N.key+'f'],{search:true,i:got>>1});return}
+  say(ROAD[place%ROAD.length]+({2:'……夜が深くなってきた',3:'……雨が降ってきた',4:'……雨が強くなってきた',5:'……雨が、急にやんだ。何かがおかしい',7:'……最後の一人。ドアは少しずつ開けよう'}[got]||''));
   if(got==3){air('rain',CB.rain,{cb:true});rained=true;leg=4.2;return}
   // 夜が深くなると、切ったはずのラジオが勝手につく
   if(!radioOn&&got>=5)radioSwitch(true,1);else{const g=Math.min(got,7);air('fm'+g+'_',SHOW[g],{search:true})}}
@@ -474,12 +538,12 @@ function cruise(){mode='cruise';leg=1.1;t=0;guest=null;btn(false);label('通り�
 function appear(){
   let ghost=Math.random()<grade(.42,.55);if(ghost===last&&streak>=2)ghost=!ghost;
   // 初めは人間、二人目は一目でわかるお化け。そのあとも序盤はときどき混ざる
-  nth++;if(nth<3&&got<2)ghost=nth==2;
-  const plain=ghost&&got<3&&(nth==2||Math.random()<[.5,.4,.2][got]);
+  nth++;if(nth<3&&got<2)ghost=N.rev?nth==1:nth==2;
+  const plain=ghost&&(N.rev?nth==1||Math.random()<.25:night?nth>2&&Math.random()<.12:got<3&&(nth==2||Math.random()<[.5,.4,.2][got]));
   streak=ghost===last?streak+1:1;last=ghost;
-  const tell=plain?'plain':ghost?least('tell',tells()):null;if(ghost)lastTell=tell;if(tell=='twin')twinned=true;
+  const tell=plain?'plain':ghost?(N.main&&(nth==2||Math.random()<.5)?N.main:least('tell',tells())):null;if(ghost)lastTell=tell;if(tell=='twin')twinned=true;
   guest=makeGuest(ghost,tell);guest.plain=plain;
-  if(plain){setTimeout(()=>{if(mode=='come'&&guest?.plain)air('plain',CB.plain,{cb:true})},1500)}
+  if(plain&&!N.rev){setTimeout(()=>{if(mode=='come'&&guest?.plain)air('plain',CB.plain,{cb:true})},1500)}
   const hit=k=>Math.random()<k;
   dur=grade(8.6,5.8);              // 近づくまでの秒数
   guest.r=grade(2.15,1.36);        // 影や足の異変が見えきる距離
@@ -494,7 +558,8 @@ function appear(){
   if(guest.plain)guest.prop=guest.fog=guest.decoy=guest.sly=false;
   if(nth<3)dur=11;
   mode='come';t=0;say('');label('通り過ぎる','停まる');btn(true);
-  if(nth==1&&got<1)coach('人間のお客さんだ。「停まる」を押そう','take');
+  if(night){if(nth<4&&got<3)coach(N.teach[nth-1],nth<3&&(nth==1?'take':'pass'))}
+  else if(nth==1&&got<1)coach('人間のお客さんだ。「停まる」を押そう','take');
   else if(nth==2&&guest.plain)coach('お化けだ！「通り過ぎる」を押そう','pass');
   else if(nth==3&&got<3)coach('ここからは自分で見分けよう。影は？ 足は？ 目は？');
 }
@@ -531,8 +596,8 @@ function knocks(){
   const o=KNOCKS[k](),D=guest.door_,by=(a,b)=>a[0]-b[0];guest.knock=k;guest.hits=o.hits.map(([a,v,s])=>[a*D,Math.min(.9,v*rnd(.92,1.08)),s||'thud']).sort(by);guest.cues=o.cues.map(([a,f])=>[a*D,f]).sort(by);
 }
 // 息を吸って、吐いたところで窓が白く曇る（人間も同じ）
-function puff(){S.breath();guest.br.push(t+.95)}
-function arrive(){mode='door';t=0;guest.br=[];S.steps();knocks();label('開けない','ドアを開ける');btn(true);if(nth==1&&got<1)coach('もう一度よく見て、人間なら「ドアを開ける」','take');else if(guest.plain)coach('お化けだ！「開けない」を押そう','pass');else if(nth==3&&got<3)coach('おかしなところがなければ、ドアを開けよう');if(got>=2&&!guest.plain&&Math.random()<.4)air('door',CB.door,{cb:true});say(guest.tell=='twin'?'「さっきも、乗せてもらいましたよね」':got<1?'ドアに手がかかった。開けますか？':`「${deal('plea',PLEA)}」`)}
+function puff(){if(guest.tell=='nobreath')return;S.breath();guest.br.push(t+.95)}
+function arrive(){mode='door';t=0;guest.br=[];S.steps();knocks();label('開けない','ドアを開ける');btn(true);if(night){if(nth==1&&got<1)coach(N.rev?'お化けのお客さんだ。「ドアを開ける」を押そう':'もう一度よく見て、人間なら「ドアを開ける」','take');else if(nth==2)coach('この人は乗せられない。「開けない」を押そう','pass')}else if(nth==1&&got<1)coach('もう一度よく見て、人間なら「ドアを開ける」','take');else if(guest.plain)coach('お化けだ！「開けない」を押そう','pass');else if(nth==3&&got<3)coach('おかしなところがなければ、ドアを開けよう');if(got>=2&&!guest.plain&&Math.random()<.4)air('door',CB.door,{cb:true});say(guest.tell=='twin'?'「さっきも、乗せてもらいましたよね」':got<1?'ドアに手がかかった。開けますか？':`「${deal('plea',PLEA)}」`)}
 // 最後の一人だけ、ドアは二段階で開く。まず少しだけ開き、すき間から顔を見て、もう一度決める
 const GAP=['「……もう少し、開けてください」','「ありがとう。……あと、少しだけ」','「どうして、途中で止めるんですか」'];
 function crack(){
@@ -541,40 +606,42 @@ function crack(){
   guest.cues=[[t+1.5,()=>S.breath()],[t+3.3,()=>{guest.tug=t;S.thud(.5);S.handle(2);hit=.6;buzz(45)}]];
   say(pick(GAP));label('閉める','全部開ける');setTimeout(()=>{if(mode=='door'&&guest?.step==1)btn(true)},650);
 }
-function wideOpen(){guest.step=2;guest.at=t;guest.end=t+1.9;guest.cues=[];S.slide();if(guest.ghost)guest.cues=[[t+1.05,()=>S.zap()]];say('')}
+function wideOpen(){guest.step=2;guest.at=t;guest.end=t+1.9;guest.cues=[];S.slide();if(!good(guest)&&guest.ghost)guest.cues=[[t+1.05,()=>S.zap()]];say('')}
 function choose(take){
-  if(intro>=0&&mode=='cruise'){if(take&&intro<INTRO.length){intro=INTRO.length-1;introNext()}return}
+  if(intro>=0&&mode=='cruise'){if(take&&intro<2){intro=1;introNext()}return}
   const door=mode=='door';if(mode!='come'&&!door||guest.step==2)return;btn(false);coach('');
   if(door){$(take?'take':'pass').classList.add('hit');S.sw();buzz(20)}
   if(door&&take&&got==GOAL-1)return guest.step?wideOpen():crack();
   if(door&&guest.step)S.shut();
   if(!door){guest.p=clamp(t/dur,0,1)*.65;t=0;if(take){mode='stop';guest.z0=z;S.brake();return}}
   else{guest.p+=clamp((t-.8)/(guest.door_-.8),0,1)*.35;t=0;guest.door=1;if(take)return aboard()}
-  mode='pass';S.pass();callNext=Math.random()<.65;if(got>0&&!callNext){const k=guest.ghost?'pass':'left';air(k,SPOT[k])}
+  mode='pass';S.pass();callNext=Math.random()<.65;if(got>0&&!callNext&&!N.rev){const k=guest.ghost?'pass':'left';air(k,SPOT[k])}
   // 遠くで見抜けば得、停まって確かめると霊障がつく
-  if(guest.plain&&!door){fare+=200;hud();S.ok();say(`そのまま逃げきった。${TELL.plain}。+200円`)}
+  if(N.rev){if(good(guest)){miss++;hud();S.no();say(`今のはお化けだった！${TELL[guest.tell]}。置いてきたのは${miss}人目。${LIVES}人で終わり`,true)}else{if(!door)fare+=500;hud();S.ok();say(door?'開けなくて正解。生きている人間だった':'見抜いた！生きている人間だった。+500円')}}
+  else if(guest.plain&&!door){fare+=200;hud();S.ok();say(`そのまま逃げきった。${TELL.plain}。+200円`)}
   else if(guest.ghost&&door){curse++;hud();S.curse();say(`開けなくて正解。${TELL[guest.tell]}。でも、のろいが${curse}つ${curse<LIVES?'。3つで乗られる':''}`,true)}
   else if(guest.ghost){const h=curse>0;curse=Math.max(0,curse-1);fare+=500;hud();S.ok();say(`見抜いた！${TELL[guest.tell]}。+500円${h?'。のろいが1つ消えた':''}`)}
   else{miss++;hud();S.no();say(`今のは人間だった！置いてきたのは${miss}人目。${LIVES}人でクビ`,true)}
 }
 function aboard(){
   mode='mirror';t=0;booed=false;S.door();
-  if(guest.ghost){S.hush();return say('……あれ、誰もいない？')}
-  const f=500+100*Math.round(12*(1-guest.p));got++;seen.push(guest.fit);lastTint=guest.tint;fare+=f;$('sign').textContent='賃走';hud();S.ok();const acc=ACC[got];guest.tk=acc?1.7:0;if(!acc)setTimeout(()=>{if(mode=='mirror')air('ride',CB.ride,{cb:true,i:got>=4&&Math.random()<.6?1:0})},700);
-  say(`「${acc?pick(acc):deal('dest',DEST)}」 +${f.toLocaleString('ja-JP')}円`);
+  if(!good(guest)){S.hush();return say(N.rev?'「あれ……このタクシー、氷みたいに冷たい」':'……あれ、誰もいない？')}
+  guest.ride=guest.ghost;
+  const f=500+100*Math.round(12*(1-guest.p));got++;seen.push(guest.fit);lastTint=guest.tint;fare+=f;$('sign').textContent='賃走';hud();S.ok();const acc=night?(got>=GOAL?[N.end]:null):ACC[got];guest.tk=acc||night?1.7:0;if(!acc&&!night)setTimeout(()=>{if(mode=='mirror')air('ride',CB.ride,{cb:true,i:got>=4&&Math.random()<.6?1:0})},700);
+  say(`「${acc?pick(acc):night?deal('dest'+night,N.dest):deal('dest',DEST)}」 +${f.toLocaleString('ja-JP')}円`);
 }
 // お守りが身代わりになり、次の客へ走り続ける
 function spared(){
   setTimeout(()=>{if(mode=='cruise')air('charm',SPOT.charm)},1200);charm--;if(guest.haunt)curse=0;booed=false;$('cut').className='';S.curse();hud();cruise();leg=3;
-  say(`お守りが燃えて、お化けは消えた。${charm?`お守りは残り${charm}つ`:'もうお守りはない'}`,true);
+  say(`${N.rev?'お守りが燃えて、人間は家に帰れた。':'お守りが燃えて、お化けは消えた。'}${charm?`お守りは残り${charm}つ`:'もうお守りはない'}`,true);
 }
 function end(win,why){
-  const k=win?'win':miss>=LIVES?'fired':'end';air(k,SPOT[k],{search:true,i:win?(charm==CHARMS?1:0):k=='end'?(got<1?0:got<3?1:got<6?2:3):0});
-  mode=win?'win':'over';t=0;say('');coach('');$('play').hidden=true;$('rules').hidden=$('head').hidden=false;$('how').hidden=true;
-  let rec=win&&fare>best;if(rec){best=fare;try{localStorage.setItem('taxi-best',best)}catch{}}
-  $('ttl').textContent=win?'朝が来た、勝ち！':'負け';
-  $('sub').textContent=win?`売上 ${fare.toLocaleString('ja-JP')}円。${rec?'自己ベスト更新':'自己ベストは '+best.toLocaleString('ja-JP')+'円'}`:why;
-  $('start').textContent='もう一度走る';$('start').focus({preventScroll:true});if(win)S.win();
+  const k=win?'win':miss>=LIVES?'fired':'end';if(night){const g=N.key+(win?'w':'l');air(g,EXTRA[g],{search:true})}else air(k,SPOT[k],{search:true,i:win?(charm==CHARMS?1:0):k=='end'?(got<1?0:got<3?1:got<6?2:3):0});
+  mode=win?'win':'over';t=0;say('');coach('');$('play').hidden=true;$('rules').hidden=$('head').hidden=false;$('how').hidden=true;if(win){done[night]=1;try{localStorage.setItem('taxi-done',JSON.stringify(done))}catch{}}
+  let rec=win&&fare>best;if(rec){best=fare;try{localStorage.setItem('taxi-best'+(night||''),best)}catch{}}
+  $('ttl').textContent=win?(night==3?'おつかれさま':'朝が来た、勝ち！'):'負け';
+  $('sub').textContent=night&&!win?why+N.lose:win?(N.win||'')+`売上 ${fare.toLocaleString('ja-JP')}円。${rec?'自己ベスト更新':'自己ベストは '+best.toLocaleString('ja-JP')+'円'}`:why;
+  next=win&&night<3;chips();$('start').textContent=next?NIGHTS[night+1].name+'へ':'もう一度走る';$('start').focus({preventScroll:true});if(win)S.win();
 }
 
 // 画面
@@ -589,36 +656,37 @@ function frame(ms){
   else if(mode=='door'){const st=guest.step;$('bar').style.transform=`scaleX(${st==2?0:1-clamp(st?(t-guest.at)/(guest.end-guest.at):t/guest.door_,0,1)})`;
     while(guest.hits[0]?.[0]<=t){const h=guest.hits.shift();S[h[2]](h[1]);hit=h[1]*(HARD[h[2]]??1);if(hit>.12)buzz(12+hit*45)}while(guest.cues[0]?.[0]<=t)guest.cues.shift()[1]();
     const h=guest.hits[0],w=h?clamp(1-(h[0]-t)/(h[2]=='fist'||h[2]=='head'?.24:.13),0,1)*(.4+h[1]*.6):0,k=h?.[2];nod=k=='head'?w:nod*Math.exp(-dt*16);pull=k=='head'||k=='far'||k=='roof'?0:k=='nail'?w*.25:k=='knuckle'?w*.55:w;if(st==2){if(t>guest.end){t=0;guest.door=1;aboard()}}else if(t>(st?guest.end:guest.door_))choose(false)}
-  else if(mode=='pass'){v=2.4;z-=v*dt;if(t>2.1){if(miss>=LIVES)end(false,'人間を3回見落として、会社をクビになった。');else if(curse>=LIVES&&guest.ghost){mode='mirror';t=.6;booed=false;guest.locked=guest.haunt=true;S.hush();say('……後ろに、誰かいる',true)}else{say('');cruise()}}}
-  else if(mode=='mirror'){
+  else if(mode=='pass'){v=2.4;z-=v*dt;if(t>2.1){if(miss>=LIVES)end(false,N.rev?'お化けを3人、道に置いてきてしまった。':'人間を3回見落として、会社をクビになった。');else if(curse>=LIVES&&guest.ghost&&!N.rev){mode='mirror';t=.6;booed=false;guest.locked=guest.haunt=true;S.hush();say('……後ろに、誰かいる',true)}else{say('');cruise()}}}
+  else if(mode=='mirror'){const OK=good(guest);
     // 乗せてドアをロックするまでが一区切り。人間なら暗転して次の道へ
-    if(!guest.locked&&t>(guest.ghost?1.2:2+(guest.tk||0))){guest.locked=true;S.lock();say(guest.ghost?'ドアをロックした。……誰もいないのに？':'ドアをロックした。出発します')}
-    if(!guest.ghost&&t>2.9+(guest.tk||0))$('cut').className='on';
-    if(guest.ghost&&!booed&&t>2){booed=true;guest.sc=scares++?deal('scare',[0,1,2]):0;S.boo();say('「'+deal('boo',BOO)+'」',true)}
-    if(guest.ghost&&charm&&t>3.95)$('cut').className='on';
-    if(guest.ghost&&t>4.4&&charm)spared();
-    else if(guest.ghost&&t>4.4)end(false,'お守りはもうなかった。'+(guest.haunt?'お化けの前で3回も停まったせいで、いつの間にか乗られていた。':`お化けを乗せてしまった。${TELL[guest.tell]}。`)+`人間は${got}人乗せた。`);
-    else if(!guest.ghost&&t>3.35+(guest.tk||0)){$('cut').className='';if(got>=GOAL){place=got;end(true)}else depart()}}
+    if(!guest.locked&&t>(!OK?1.2:2+(guest.tk||0))){guest.locked=true;S.lock();say(!OK?N.rev?'ドアをロックした。……この人、あたたかい':'ドアをロックした。……誰もいないのに？':'ドアをロックした。出発します')}
+    if(OK&&t>2.9+(guest.tk||0))$('cut').className='on';
+    if(!OK&&!booed&&t>2){booed=true;if(N.rev){S.no();say('「待って、ここはどこ！？ 降ろして！」',true)}else{guest.sc=scares++?deal('scare',[0,1,2]):0;S.boo();say('「'+deal('boo',BOO)+'」',true)}}
+    if(!OK&&charm&&t>3.95)$('cut').className='on';
+    if(!OK&&t>4.4&&charm)spared();
+    else if(!OK&&t>4.4)end(false,N.rev?`生きている人間を乗せてしまった。お守りはもうなかった。お化けは${got}人送った。`:'お守りはもうなかった。'+(guest.haunt?'お化けの前で3回も停まったせいで、いつの間にか乗られていた。':`お化けを乗せてしまった。${TELL[guest.tell]}。`)+`人間は${got}人乗せた。`);
+    else if(OK&&t>3.35+(guest.tk||0)){$('cut').className='';if(got>=GOAL){place=night?3:got;end(true)}else depart()}}
   else if(mode=='win')v=1.2;
   if(mode!='come'&&mode!='door')$('bar').style.transform='scaleX(0)';
   scroll+=Math.max(0,v*dt);
   // ドアの開きぐあい。0 閉、.41 すき間、1 全開
   {const st=mode=='door'&&guest.step||0,q=guest?.tug?t-guest.tug:9,to=st==2?1:st?.41+(q<.9?.07*Math.exp(-q*4):0):0;if(mode!='door'&&mode!='pass')ajar=0;else ajar+=(to-ajar)*(1-Math.exp(-dt*(st==2?3.4:st?7:16)))}
   hit*=Math.exp(-dt*11);if(mode!='door')pull=nod=0;
-  signal(dt);weather(dt);traffic(dt,v);music();engine(dt,v);radio(dt);World.frame(now,{blink:blinkOn?blink:0,nod,onc,rain,wipe,flash,ajar,gone:mode=='door'&&guest.step==2&&guest.ghost?t-guest.at:0,vib,hit,pull,o:guest?.door,place,mode,t,z,scroll,guest,booed,v,dawn:mode=='win'?1:got/GOAL*.75,meter:$('sign').textContent});
+  signal(dt);weather(dt);nenbutsu();traffic(dt,v);music();engine(dt,v);radio(dt);World.frame(now,{wetAll:!!N.wet&&mode!='win',snow:!!N.snow&&mode!='win',blink:blinkOn?blink:0,nod,onc,rain,wipe,flash,ajar,gone:mode=='door'&&guest.step==2&&guest.ghost&&!N.rev?t-guest.at:0,vib,hit,pull,o:guest?.door,place,mode,t,z,scroll,guest,booed,v,dawn:mode=='win'?1:got/GOAL*.75,meter:$('sign').textContent});
   requestAnimationFrame(frame);
 }
 for(const e of['click','keydown'])addEventListener(e,()=>{if(ac?.state=='suspended')ac.resume()});
-$('start').onclick=()=>{booed=false;begin()};$('take').onclick=()=>choose(true);$('pass').onclick=()=>choose(false);
+$('start').onclick=()=>{booed=false;if(next)setNight(night+1);next=false;begin()};
+$('nights').onclick=e=>{const b=e.target.closest('button');if(b)choice(+b.dataset.n)};choice(0);$('take').onclick=()=>choose(true);$('pass').onclick=()=>choose(false);
 $('radio').onclick=()=>radioSwitch(!radioOn);
 $('mute').onclick=()=>{sound=!sound;if(!sound)hushVoice();$('mute').textContent='音 '+(sound?'オン':'オフ');$('mute').setAttribute('aria-pressed',!sound)};
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.key=='ArrowRight'||e.key=='ArrowLeft'){e.preventDefault();choose(e.key=='ArrowRight')}});
-const hot=window.claude?.hot;hot?.snapshot?.(()=>$('play').hidden?{}:{got,miss,curse,charm,fare,seen});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>$('play').hidden?{night}:{night,got,miss,curse,charm,fare,seen});
 const boot=d=>{
   try{World.start(cv)}catch{$('start').textContent='この端末では3Dを表示できません';return}
   World.load(p=>{$('start').textContent=`読み込み中 ${Math.floor(p*100)}%`}).then(()=>{
     const q=cv.getBoundingClientRect();World.resize(q.width,q.height);ro.observe(cv);
-    $('start').disabled=false;$('start').textContent='出発する';if(d&&'got'in d&&d.got<GOAL&&d.miss<LIVES)begin(d);requestAnimationFrame(frame)
+    $('start').disabled=false;choice(d?.night||0);if(d&&'got'in d&&d.got<GOAL&&d.miss<LIVES)begin(d);requestAnimationFrame(frame)
   }).catch(e=>{console.error(e);$('start').textContent='読み込めませんでした。開き直してください'})};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
